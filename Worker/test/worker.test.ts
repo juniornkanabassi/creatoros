@@ -187,7 +187,7 @@ it("builds a PKCE consent URL tied to the device and rejects bad or reused state
   expect(p.get("access_type")).toBe("offline");
   expect(p.get("prompt")).toBe("consent");
   expect(p.get("redirect_uri")).toBe("https://social.test/v1/youtube/callback");
-  expect(p.get("scope")).toBe("https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly");
+  expect(p.get("scope")).toBe("https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/yt-analytics-monetary.readonly");
 
   const bad = await req("/v1/youtube/callback?code=abc&state=bogus");
   expect(bad.status).toBe(400);
