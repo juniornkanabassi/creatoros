@@ -20,6 +20,10 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>SocialsBootstrapToken</key>
+	<string>$(SOCIALS_BOOTSTRAP_TOKEN)</string>
+	<key>SocialsBootstrapWorker</key>
+	<string>$(SOCIALS_BOOTSTRAP_WORKER)</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

@@ -25,8 +25,21 @@ final class AppModel {
     }
 
     func reload() {
+        importBootstrapCredential()
         hasToken = Companion.credentials.read() != nil
         snapshot = Companion.cache.load()
+    }
+
+    /// A build made for a device the Mac already enrolled carries its token; store it once, then the bundle copy is ignored.
+    private func importBootstrapCredential() {
+        let info = Bundle.main.infoDictionary ?? [:]
+        guard Companion.credentials.read() == nil, !Companion.defaults.bool(forKey: "bootstrapUsed"),
+              let token = info["SocialsBootstrapToken"] as? String, !token.isEmpty,
+              let worker = info["SocialsBootstrapWorker"] as? String, let url = URL(string: worker), url.scheme == "https"
+        else { return }
+        guard (try? Companion.credentials.write(token)) != nil else { return }
+        Companion.defaults.set(url.absoluteString, forKey: "workerURL")
+        Companion.defaults.set(true, forKey: "bootstrapUsed")
     }
 
     func setUp(worker: String, code: String) async {
