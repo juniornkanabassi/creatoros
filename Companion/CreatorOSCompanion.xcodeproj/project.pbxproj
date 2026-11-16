@@ -23,6 +23,7 @@
 		D26528F246215AAF9E54CF29 /* SocialsFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0165A1E5ADC04F1B23FAFA82 /* SocialsFixture.swift */; };
 		D9E46033A5235277B214EBFB /* SocialsFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0165A1E5ADC04F1B23FAFA82 /* SocialsFixture.swift */; };
 		E64B479759FAE570C6695D80 /* SocialsCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0DC5C6CA04E03AA5EF07FD5 /* SocialsCore.swift */; };
+		EA0E1AF4B5FABC7EBF8C060E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 09588176CBF57F5C96B81515 /* Assets.xcassets */; };
 		EEB10BFCF7E6478E3189CE15 /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35A131D6833A43715BBFB6C1 /* Companion.swift */; };
 /* End PBXBuildFile section */
 
@@ -53,6 +54,7 @@
 /* Begin PBXFileReference section */
 		0165A1E5ADC04F1B23FAFA82 /* SocialsFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialsFixture.swift; sourceTree = "<group>"; };
 		042AD4B10E8AE17403856D75 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		09588176CBF57F5C96B81515 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0FB7590C7FCF1BF54B7757E8 /* CreatorOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorOSApp.swift; sourceTree = "<group>"; };
 		0FE000487017B1676F4CD609 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		35A131D6833A43715BBFB6C1 /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
@@ -148,6 +150,7 @@
 			isa = PBXGroup;
 			children = (
 				8D75CD1532996D70265718F3 /* AppModel.swift */,
+				09588176CBF57F5C96B81515 /* Assets.xcassets */,
 				B368D379A439928540CEAAC9 /* CreatorOS.entitlements */,
 				0FB7590C7FCF1BF54B7757E8 /* CreatorOSApp.swift */,
 				0FE000487017B1676F4CD609 /* Info.plist */,
@@ -197,6 +200,7 @@
 			buildConfigurationList = 2A61EA0ABCC1AECEE7F00B4F /* Build configuration list for PBXNativeTarget "CreatorOS" */;
 			buildPhases = (
 				6E8D0FE622BC062B273AAF3C /* Sources */,
+				8C6C7481D6AAE29CFC233289 /* Resources */,
 				372EEA2297D0B947CEAA3BC0 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -254,6 +258,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8C6C7481D6AAE29CFC233289 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EA0E1AF4B5FABC7EBF8C060E /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		462F82AF41C41CE51F81C63B /* Sources */ = {
