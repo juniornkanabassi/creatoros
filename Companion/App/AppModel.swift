@@ -29,14 +29,24 @@ final class AppModel {
         snapshot = Companion.cache.load()
     }
 
-    func setUp(worker: String, code: String) async {
+    /// This device's model name for the set-up form, from the hardware identifier (for example iPhone19,7).
+    static var suggestedName: String {
+        var info = utsname()
+        uname(&info)
+        let model = withUnsafeBytes(of: info.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        return SocialsDeviceName.suggested(model: model, generic: UIDevice.current.model)
+    }
+
+    func setUp(worker: String, code: String, name: String) async {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name.count <= 100 else { message = "Enter a name for this device, up to 100 characters."; return }
         guard let url = URL(string: worker.trimmingCharacters(in: .whitespaces)), url.scheme == "https", url.host != nil else {
             message = "Enter the Worker address, starting with https://"; return
         }
         busy = true; defer { busy = false }
         do {
             let client = SocialsClient(baseURL: url, token: nil)
-            let token = try await client.enrol(code: code.trimmingCharacters(in: .whitespaces), name: UIDevice.current.name, kind: "iphone")
+            let token = try await client.enrol(code: code.trimmingCharacters(in: .whitespaces), name: name, kind: "iphone")
             try Companion.credentials.write(token)
             Companion.defaults.set(url.absoluteString, forKey: "workerURL")
             message = nil

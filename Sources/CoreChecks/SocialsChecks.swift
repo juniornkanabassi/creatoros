@@ -3,6 +3,8 @@ import SocialsCore
 
 /// SocialsCore against the shapes in docs/SOCIALS-API.md: decoding, the offline cache rules and the formatting.
 func socialsChecks(base: URL) throws {
+    try check(SocialsDeviceName.suggested(model: "iPhone19,7", generic: "iPhone") == "iPhone 18 Pro Max"
+              && SocialsDeviceName.suggested(model: "iPhone99,1", generic: "iPhone") == "iPhone", "set-up offers a known model's name, else the generic one")
     // Shapes exactly as the contract writes them; times with and without fractional seconds.
     let status = Data("""
     {"serverTime":"2026-11-15T16:00:00Z","platforms":[{"platform":"youtube","state":"connected","account":"Junior Nkana Bassi",

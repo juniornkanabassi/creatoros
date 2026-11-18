@@ -455,3 +455,15 @@ public enum SocialsFormat {
         return "Read \(f.string(from: date))"
     }
 }
+
+/// The name a new device is offered at set-up. iOS gives apps only "iPhone", so known models get their
+/// marketing name (Junior's devices, 16 Nov 2026); anything else keeps the generic name, which he can edit.
+public enum SocialsDeviceName {
+    static let models = [
+        "iPhone19,7": "iPhone 18 Pro Max", "iPhone16,2": "iPhone 15 Pro Max",
+        "iPad13,8": "iPad Pro 12.9-inch (5th generation)", "iPad13,9": "iPad Pro 12.9-inch (5th generation)",
+        "iPad13,10": "iPad Pro 12.9-inch (5th generation)", "iPad13,11": "iPad Pro 12.9-inch (5th generation)",
+    ]
+
+    public static func suggested(model: String, generic: String) -> String { models[model] ?? generic }
+}

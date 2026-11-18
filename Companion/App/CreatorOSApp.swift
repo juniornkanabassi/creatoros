@@ -19,6 +19,7 @@ struct SetupView: View {
     @Bindable var model: AppModel
     @State private var worker = Companion.defaultWorker
     @State private var code = ""
+    @State private var name = AppModel.suggestedName
 
     var body: some View {
         NavigationStack {
@@ -36,10 +37,11 @@ struct SetupView: View {
                         .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                     TextField("Pairing code from your Mac", text: $code)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    TextField("Name for this device", text: $name)
                 }
                 if let message = model.message { Section { Text(message).foregroundStyle(.red) } }
                 Section {
-                    Button("Set up") { Task { await model.setUp(worker: worker, code: code) } }
+                    Button("Set up") { Task { await model.setUp(worker: worker, code: code, name: name) } }
                         .disabled(model.busy || code.isEmpty)
                 } footer: { Text("On your Mac, open CreatorOS, then Socials, then Accounts, and choose Pair iPhone.") }
             }
