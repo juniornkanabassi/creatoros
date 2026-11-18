@@ -157,6 +157,21 @@ it("pairing codes are single use and expire", async () => {
   expect(list.devices.map((d: any) => [d.name, d.current])).toEqual([["Test Mac", true], ["iPhone", false]]);
 });
 
+it("renames a device, trims the name, refuses bad names and revoked or unknown devices", async () => {
+  const mac = await enrolDevice();
+  const { code } = await (await post("/v1/devices/pair", mac.token)).json<{ code: string }>();
+  const phone = await enrolDevice(code, "iPhone");
+  const ok = await post(`/v1/devices/${phone.deviceId}/rename`, mac.token, { name: "  Junior's iPhone 18 Pro Max " });
+  expect(ok.status).toBe(200);
+  expect(await ok.json()).toMatchObject({ ok: true, name: "Junior's iPhone 18 Pro Max" });
+  expect((await get("/v1/devices", mac.token)).devices.map((d: any) => d.name)).toEqual(["Test Mac", "Junior's iPhone 18 Pro Max"]);
+  for (const name of ["", "   ", "x".repeat(101), 7]) expect((await post(`/v1/devices/${phone.deviceId}/rename`, mac.token, { name })).status).toBe(400);
+  expect((await post("/v1/devices/nobody/rename", mac.token, { name: "X" })).status).toBe(404);
+  expect((await req(`/v1/devices/${phone.deviceId}/rename`, { method: "POST", body: { name: "X" } })).status).toBe(401);
+  await post(`/v1/devices/${phone.deviceId}/revoke`, mac.token);
+  expect((await post(`/v1/devices/${phone.deviceId}/rename`, mac.token, { name: "X" })).status).toBe(404);
+});
+
 it("returns 401 without a token or with a revoked one, and 404 JSON for unknown routes", async () => {
   expect((await req("/v1/summary")).status).toBe(401);
   expect((await req("/v1/summary", { token: "nonsense" })).status).toBe(401);

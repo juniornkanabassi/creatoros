@@ -18,6 +18,7 @@ Errors are `{"error": "<code>", "message": "<human text>"}` with a 4xx/5xx statu
 | `POST /v1/devices/pair` | – | `{"code","expiresAt"}`. Single use, 10 minutes. |
 | `GET /v1/devices` | – | `{"devices":[{"id","name","kind","createdAt","lastSeenAt","current":bool}]}` |
 | `POST /v1/devices/{id}/revoke` | – | `{"ok":true}` |
+| `POST /v1/devices/{id}/rename` | `{"name":"1 to 100 characters"}` | `{"ok":true,"name":"trimmed name"}`; 400 for a bad name, 404 for an unknown or revoked device |
 | `GET /v1/status` | – | `Status` below |
 | `GET /v1/summary` | – | `Summary` below |
 | `GET /v1/history` | `?platform=youtube&days=7\|28\|90` | `History` below |

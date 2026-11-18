@@ -62,6 +62,16 @@ async function revoke({ env, url }: Ctx): Promise<Response> {
   return json({ ok: true });
 }
 
+// Names are set by hand because iOS gives apps only "iPhone" (Junior, 16 Nov 2026); the same rule as at enrolment.
+async function rename({ env, url, request }: Ctx): Promise<Response> {
+  const id = url.pathname.split("/")[3];
+  const { name } = await readBody(request);
+  if (typeof name !== "string" || !name.trim() || name.length > 100) throw new ApiError(400, "bad_request", "Expected a name of 1 to 100 characters.");
+  const r = await run(env, "UPDATE devices SET name=? WHERE id=? AND revoked_at IS NULL", name.trim(), id);
+  if (!r.meta.changes) throw new ApiError(404, "not_found", "No such device.");
+  return json({ ok: true, name: name.trim() });
+}
+
 interface Row { read_at: string; payload: string }
 // Every lookup is pinned to one connection id, read once by the caller, so a reconnect in between cannot mix generations.
 const latest = async (env: Env, kind: string, cid: string) => {
@@ -207,6 +217,7 @@ const routes: Record<string, Handler> = {
   "POST /v1/devices/pair": pair,
   "GET /v1/devices": devices,
   "POST /v1/devices/revoke": revoke,
+  "POST /v1/devices/rename": rename,
   "GET /v1/status": status,
   "GET /v1/summary": async ({ env }) => json(await buildSummary(env)),
   "GET /v1/history": history,
@@ -220,7 +231,7 @@ export default {
   async fetch(request, env, exec) {
     try {
       const url = new URL(request.url);
-      const path = url.pathname.replace(/^\/v1\/devices\/[^/]+\/revoke$/, "/v1/devices/revoke");
+      const path = url.pathname.replace(/^\/v1\/devices\/[^/]+\/(revoke|rename)$/, "/v1/devices/$1");
       const key = `${request.method} ${path}`;
       const handler = routes[key];
       if (!handler) throw new ApiError(404, "not_found", "No such route.");

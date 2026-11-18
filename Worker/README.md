@@ -25,7 +25,7 @@ Run these from this folder. Nothing here has been deployed yet, and `database_id
 
 ## Routes
 
-`POST /v1/devices/enrol`, `POST /v1/devices/pair`, `GET /v1/devices`, `POST /v1/devices/{id}/revoke`, `GET /v1/status`, `GET /v1/summary`, `GET /v1/history`, `POST /v1/youtube/connect`, `GET /v1/youtube/callback`, `POST /v1/youtube/disconnect`, `POST /v1/refresh`, `POST /v1/delete-all`, `GET /privacy`. Everything except enrol, the callback and `/privacy` needs `Authorization: Bearer <device token>`. Details in the contract.
+`POST /v1/devices/enrol`, `POST /v1/devices/pair`, `GET /v1/devices`, `POST /v1/devices/{id}/revoke`, `POST /v1/devices/{id}/rename`, `GET /v1/status`, `GET /v1/summary`, `GET /v1/history`, `POST /v1/youtube/connect`, `GET /v1/youtube/callback`, `POST /v1/youtube/disconnect`, `POST /v1/refresh`, `POST /v1/delete-all`, `GET /privacy`. Everything except enrol, the callback and `/privacy` needs `Authorization: Bearer <device token>`. Details in the contract.
 
 ## Development
 

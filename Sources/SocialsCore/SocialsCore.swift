@@ -190,6 +190,10 @@ public struct SocialsClient: Sendable {
         return (r.code, r.expiresAt)
     }
     public func revoke(deviceID: String) async throws { let _: OK = try await send("POST", "v1/devices/\(deviceID)/revoke") }
+    public func rename(deviceID: String, name: String) async throws {
+        struct Body: Encodable { var name: String }
+        let _: OK = try await send("POST", "v1/devices/\(deviceID)/rename", body: Body(name: name))
+    }
     public func connectYouTube() async throws -> URL {
         struct R: Decodable { var authUrl: URL }
         return (try await send("POST", "v1/youtube/connect") as R).authUrl

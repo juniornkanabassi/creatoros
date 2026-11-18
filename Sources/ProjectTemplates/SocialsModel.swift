@@ -291,6 +291,13 @@ struct SocialsDay: Identifiable, Equatable {
         return false
     }
 
+    /// Renames one device on the server (iOS reports every phone as "iPhone"), then here.
+    func rename(_ id: String, to name: String) async throws {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        try await run("renaming a device") { try await client().rename(deviceID: id, name: name) }
+        if let i = devices.firstIndex(where: { $0.id == id }) { devices[i].name = name }
+    }
+
     /// Clears this Mac's cache and device token. It first tries to revoke this Mac on the server, so no unused
     /// credential is left behind; offline, the local data goes anyway.
     func clearLocal() async {
@@ -375,6 +382,14 @@ extension AppModel {
                 guard s.devices.contains(where: { $0.id == id }) else { throw ControlFailure(code: "not_found", message: "No enrolled device has id \(id).") }
                 let wasThisMac = try await s.revoke(id)
                 return ["revoked": id, "thisMac": wasThisMac]
+            case "socials.rename":
+                if s.devices.isEmpty { try await s.loadDevices() }
+                let id = params["device"] as! String
+                let name = (params["name"] as! String).trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !name.isEmpty, name.count <= 100 else { throw ControlFailure(code: "invalid_params", message: "The name must be 1 to 100 characters.") }
+                guard s.devices.contains(where: { $0.id == id }) else { throw ControlFailure(code: "not_found", message: "No enrolled device has id \(id).") }
+                try await s.rename(id, to: name)
+                return ["renamed": id, "name": name]
             case "socials.clear-local":
                 try confirmed("This forgets Socials on this Mac (cache and device credential).")
                 await s.clearLocal()
