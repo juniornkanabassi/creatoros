@@ -41,9 +41,9 @@ public enum FinderTags {
     }
     public static func read(_ url: URL) throws -> [Tag] {
         let path = url.path
-        let size = getxattr(path, attribute, nil, 0, 0, XATTR_NOFOLLOW)
+        let (size, error) = xattrCall(path) { getxattr($0, attribute, nil, 0, 0, XATTR_NOFOLLOW) }
         if size < 0 {
-            if errno == ENOATTR { return [] }
+            if error == ENOATTR { return [] }
             throw posixError("read tags")
         }
         if size == 0 { return [] }
@@ -57,7 +57,8 @@ public enum FinderTags {
     public static func write(_ tags: [Tag], to url: URL) throws {
         let path = url.path
         if tags.isEmpty {
-            if removexattr(path, attribute, XATTR_NOFOLLOW) != 0 && errno != ENOATTR { throw posixError("clear tags") }
+            let (result, error) = xattrCall(path) { Int(removexattr($0, attribute, XATTR_NOFOLLOW)) }
+            if result != 0 && error != ENOATTR { throw posixError("clear tags") }
             return
         }
         let data = try PropertyListSerialization.data(fromPropertyList: tags.map(\.stored), format: .binary, options: 0)

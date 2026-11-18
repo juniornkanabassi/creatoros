@@ -179,9 +179,9 @@ public enum IdeaWorkspaceEngine {
         for entry in plan.entries where !entry.directory && !entry.metadata {
             try cancellation.check()
             let path = plan.root.appendingPathComponent(entry.source).path
-            let length = getxattr(path, "com.apple.ResourceFork", nil, 0, 0, XATTR_NOFOLLOW)
+            let (length, error) = xattrCall(path) { getxattr($0, "com.apple.ResourceFork", nil, 0, 0, XATTR_NOFOLLOW) }
             if length > 0 { throw AppFailure("The attachment \(entry.source) contains resource-fork data. Turn off Plain folders to preserve it; the idea workspace has not been changed.") }
-            if length < 0 && errno != ENOATTR && errno != ENOTSUP { throw AppFailure("Cannot inspect resource-fork metadata: \(entry.source). Nothing was committed.") }
+            if length < 0 && error != ENOATTR && error != ENOTSUP { throw AppFailure("Cannot inspect resource-fork metadata: \(entry.source). Nothing was committed.") }
         }
     }
 

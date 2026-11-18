@@ -128,6 +128,15 @@ public enum TemplateReader {
     }
 }
 
+/// Calls an xattr function and reads errno before the C path is freed: freeing a bridged path can overwrite
+/// errno (EINVAL instead of ENOATTR on macOS 27.3, 18 Nov 2026), which turned "no metadata" into a failed copy.
+func xattrCall(_ path: String, _ call: (UnsafePointer<CChar>) -> Int) -> (result: Int, error: Int32) {
+    path.withCString { cPath in
+        let result = call(cPath)
+        return (result, errno)
+    }
+}
+
 public enum IconService {
     public static let attributes = ["com.apple.FinderInfo", "com.apple.ResourceFork"]
     public static func captureFolderIcon(_ folder: URL) throws -> Data {
@@ -140,10 +149,10 @@ public enum IconService {
         return png
     }
     public static func attribute(_ name: String, at url: URL) throws -> Data? {
-        let size = getxattr(url.path, name, nil, 0, 0, XATTR_NOFOLLOW)
+        let (size, error) = xattrCall(url.path) { getxattr($0, name, nil, 0, 0, XATTR_NOFOLLOW) }
         if size < 0 {
-            if errno == ENOATTR { return nil }
-            throw AppFailure("Cannot read metadata at \(url.lastPathComponent): \(String(cString: strerror(errno)))")
+            if error == ENOATTR { return nil }
+            throw AppFailure("Cannot read metadata at \(url.lastPathComponent): \(String(cString: strerror(error)))")
         }
         var data = Data(count: size)
         let read = data.withUnsafeMutableBytes { getxattr(url.path, name, $0.baseAddress, size, 0, XATTR_NOFOLLOW) }

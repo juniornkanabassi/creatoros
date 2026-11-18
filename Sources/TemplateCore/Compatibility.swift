@@ -122,9 +122,9 @@ public enum Compatibility {
                 }
                 // A plain copy would lose an ordinary file's resource-fork data, so refuse instead of discarding it.
                 if values.isRegularFile == true && !icon {
-                    let length = getxattr(child.path, "com.apple.ResourceFork", nil, 0, 0, XATTR_NOFOLLOW)
+                    let (length, error) = xattrCall(child.path) { getxattr($0, "com.apple.ResourceFork", nil, 0, 0, XATTR_NOFOLLOW) }
                     if length > 0 { report.errors.append("Resource-fork content requires a metadata-preserving copy: \(relative)") }
-                    else if length < 0 && errno != ENOATTR && errno != ENOTSUP { throw AppFailure("Cannot inspect resource-fork metadata: \(relative)") }
+                    else if length < 0 && error != ENOATTR && error != ENOTSUP { throw AppFailure("Cannot inspect resource-fork metadata: \(relative)") }
                 }
                 report.inventory[relative] = try CompatibilityStamp(child)
                 entries.append(Entry(source: relative, output: relative, directory: values.isDirectory == true, metadata: icon,
@@ -146,9 +146,9 @@ public enum Compatibility {
 
     private static func hasFinderIcon(_ url: URL) throws -> Bool {
         var bytes = [UInt8](repeating: 0, count: 32)
-        let count = getxattr(url.path, "com.apple.FinderInfo", &bytes, bytes.count, 0, XATTR_NOFOLLOW)
+        let (count, error) = xattrCall(url.path) { getxattr($0, "com.apple.FinderInfo", &bytes, bytes.count, 0, XATTR_NOFOLLOW) }
         if count < 0 {
-            guard errno == ENOATTR || errno == ENOTSUP else { throw AppFailure("Cannot inspect Finder metadata: \(url.path)") }
+            guard error == ENOATTR || error == ENOTSUP else { throw AppFailure("Cannot inspect Finder metadata: \(url.path)") }
             return false
         }
         return count >= 10 && bytes[8] & 0x04 != 0
