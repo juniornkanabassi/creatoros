@@ -39,7 +39,7 @@ final class AppModel {
 
     func setUp(worker: String, code: String, name: String) async {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, name.count <= 100 else { message = "Enter a name for this device, up to 100 characters."; return }
+        guard !name.isEmpty, name.utf16.count <= 100 else { message = "Enter a name for this device, up to 100 characters."; return }
         guard let url = URL(string: worker.trimmingCharacters(in: .whitespaces)), url.scheme == "https", url.host != nil else {
             message = "Enter the Worker address, starting with https://"; return
         }

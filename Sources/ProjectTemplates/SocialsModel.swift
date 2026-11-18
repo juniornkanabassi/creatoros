@@ -386,7 +386,7 @@ extension AppModel {
                 if s.devices.isEmpty { try await s.loadDevices() }
                 let id = params["device"] as! String
                 let name = (params["name"] as! String).trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !name.isEmpty, name.count <= 100 else { throw ControlFailure(code: "invalid_params", message: "The name must be 1 to 100 characters.") }
+                guard !name.isEmpty, name.utf16.count <= 100 else { throw ControlFailure(code: "invalid_params", message: "The name must be 1 to 100 characters.") }
                 guard s.devices.contains(where: { $0.id == id }) else { throw ControlFailure(code: "not_found", message: "No enrolled device has id \(id).") }
                 try await s.rename(id, to: name)
                 return ["renamed": id, "name": name]

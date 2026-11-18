@@ -549,7 +549,7 @@ struct SocialsAccountsSheet: View {
         .alert("Rename \(renaming?.name ?? "device")", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { device in
             TextField("Name", text: $newName)
             Button("Rename") { Task { try? await s.rename(device.id, to: newName) } }
-                .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || newName.count > 100)
+                .disabled({ let n = newName.trimmingCharacters(in: .whitespacesAndNewlines); return n.isEmpty || n.utf16.count > 100 }())
             Button("Cancel", role: .cancel) {}
         } message: { _ in Text("iPhones all report themselves as \"iPhone\", so a name such as \"iPhone 18 Pro Max\" tells them apart.") }
         .confirmationDialog(revoking?.current == true ? "Revoke this Mac?" : "Revoke \(revoking?.name ?? "device")?",
