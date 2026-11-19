@@ -2,11 +2,15 @@
 
 This is the technical reference for CreatorOS: building and checking it, how the source is laid out, what each feature does in detail, and the full command line and MCP reference. The public overview is in the [README](../README.md).
 
-Native SwiftUI/AppKit Mac app that creates correctly named project folders from reusable content templates and tracks them through the content pipeline. The source is CreatorOS 1.8.0. Since 1.5.0 there is a `creatoros` command and MCP tool for every GUI action (see AI control). Examples below use my own install folder, `/Applications/JuniorOS Apps/`. Builds do not install, tag or push.
+Native SwiftUI/AppKit Mac app that creates correctly named project folders from reusable content templates and tracks them through the content pipeline. The source is CreatorOS 1.9.0. Since 1.5.0 there is a `creatoros` command and MCP tool for every GUI action (see AI control). Examples below use my own install folder, `/Applications/JuniorOS Apps/`. Builds do not install, tag or push.
 
 CreatorOS's bundle identifier is `com.juniornkanabassi.CreatorOS`, chosen before its first public release. Builds before then used `local.projecttemplates.mac`; on its first production launch the renamed app copies that domain's preferences across once and leaves the old domain untouched. It keeps the `~/Library/Application Support/Project Templates/` data root, so templates, bookmarks and catalogue data continue without a copy or merge. The internal executable remains `ProjectTemplates`; that is not a user-facing product name. Explicit `--data-directory` launches and ContentTool remain isolated from the everyday library. A build carrying the old alpha identifier or α channel also selects isolation, never production data.
 
 Read `../00 Project State/ARCHITECTURE-ESSENTIALS.md` before changing code. The full design is `../00 Project State/ARCHITECTURE.md` and the product statement is `../00 Project State/PRD.md`.
+
+## 1.9.0 Socials device names, metadata fix
+
+Any paired Socials device can be renamed from the Mac's Accounts sheet (Rename…), `creatoros socials rename ID --name "..."` or the MCP tool `socials_rename`, through the Worker's `POST /v1/devices/{id}/rename` (1 to 100 UTF-16 units, trimmed). The iPhone and iPad set-up offers a name from the hardware model and lets you edit it. Rename needs a Worker that has the route; an older Worker answers 404. Also fixed: on macOS 27.3 every xattr read could report EINVAL instead of ENOATTR ("Cannot read metadata"), which broke project creation from templates; errno is now read inside the call (`xattrCall`).
 
 ## 1.8.0 Socials (YouTube)
 
