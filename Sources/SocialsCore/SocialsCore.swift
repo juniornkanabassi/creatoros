@@ -190,6 +190,10 @@ public struct SocialsClient: Sendable {
         return (r.code, r.expiresAt)
     }
     public func revoke(deviceID: String) async throws { let _: OK = try await send("POST", "v1/devices/\(deviceID)/revoke") }
+    public func rename(deviceID: String, name: String) async throws {
+        struct Body: Encodable { var name: String }
+        let _: OK = try await send("POST", "v1/devices/\(deviceID)/rename", body: Body(name: name))
+    }
     public func connectYouTube() async throws -> URL {
         struct R: Decodable { var authUrl: URL }
         return (try await send("POST", "v1/youtube/connect") as R).authUrl
@@ -450,4 +454,16 @@ public enum SocialsFormat {
         f.dateFormat = cal.isDate(date, inSameDayAs: now) ? "HH:mm" : "d MMM, HH:mm"
         return "Read \(f.string(from: date))"
     }
+}
+
+/// The name a new device is offered at set-up. iOS gives apps only "iPhone", so known models get their
+/// marketing name (Junior's devices, 16 Nov 2026); anything else keeps the generic name, which he can edit.
+public enum SocialsDeviceName {
+    static let models = [
+        "iPhone19,7": "iPhone 18 Pro Max", "iPhone16,2": "iPhone 15 Pro Max",
+        "iPad13,8": "iPad Pro 12.9-inch (5th generation)", "iPad13,9": "iPad Pro 12.9-inch (5th generation)",
+        "iPad13,10": "iPad Pro 12.9-inch (5th generation)", "iPad13,11": "iPad Pro 12.9-inch (5th generation)",
+    ]
+
+    public static func suggested(model: String, generic: String) -> String { models[model] ?? generic }
 }

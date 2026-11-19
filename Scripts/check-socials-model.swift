@@ -67,6 +67,7 @@ final class StubWorker: URLProtocol {
                 return (200, #"{"platform":"youtube","readAt":"\#(now)","rows":[\#(rows.joined(separator: ","))],"lastReportedDate":"\#(ymd(3))","connectionId":"conn-1"}"#)
             case "/v1/devices": return (200, #"{"devices":[{"id":"mac-1","name":"This Mac","kind":"mac","createdAt":"\#(now)","lastSeenAt":null,"current":true},{"id":"phone-1","name":"iPhone","kind":"iphone","createdAt":"\#(now)","lastSeenAt":null,"current":false}]}"#)
             case "/v1/devices/pair": return (200, #"{"code":"PAIR-1234","expiresAt":"\#(now)"}"#)
+            case "/v1/devices/phone-1/rename": return (200, #"{"ok":true,"name":"iPhone 18 Pro Max"}"#)
             case "/v1/youtube/connect": return (200, #"{"authUrl":"https://accounts.google.com/o/oauth2/v2/auth?state=x"}"#)
             default: return (200, #"{"ok":true}"#)
             }
@@ -102,6 +103,11 @@ final class StubWorker: URLProtocol {
         pass(await code("socials.connect", ["open": true]) == "not_allowed", "connect --open never opens a browser during invisible checks")
         let pair = try await model.controlAction("socials.pair", [:])
         pass(pair["code"] as? String == "PAIR-1234" && s.pairing?.code == "PAIR-1234", "pair shows the code in the GUI too")
+        pass(await code("socials.rename", ["device": "phone-1", "name": "   "]) == "invalid_params", "rename refuses a blank name")
+        pass(await code("socials.rename", ["device": "nobody", "name": "X"]) == "not_found", "rename refuses an unknown device")
+        let renamed = try await model.controlAction("socials.rename", ["device": "phone-1", "name": " iPhone 18 Pro Max "])
+        pass(renamed["name"] as? String == "iPhone 18 Pro Max" && s.devices.first { $0.id == "phone-1" }?.name == "iPhone 18 Pro Max"
+             && StubWorker.requests.contains("POST /v1/devices/phone-1/rename"), "rename trims the name, sends it to the server and shows it here")
         let revoked = try await model.controlAction("socials.revoke", ["device": "phone-1", "confirm": true])
         pass(revoked["thisMac"] as? Bool == false && s.configured && !s.devices.contains { $0.id == "phone-1" }, "revoking another device keeps this Mac set up")
 

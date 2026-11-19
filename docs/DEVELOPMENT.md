@@ -265,6 +265,7 @@ Commands do not activate CreatorOS or Finder unless `--show` is given. `status` 
 | `socials disconnect` | `socials_disconnect` | Disconnect YouTube and delete its data on the server (needs --confirm) | `creatoros socials disconnect --confirm` |
 | `socials devices` | `socials_devices` | List enrolled devices | `creatoros socials devices` |
 | `socials pair` | `socials_pair` | Make a 10-minute pairing code for another device; the Accounts sheet shows it too | `creatoros socials pair` |
+| `socials rename` | `socials_rename` | Rename one device on the server (iOS reports every iPhone as "iPhone") | `creatoros socials rename phone-1 --name "iPhone 18 Pro Max"` |
 | `socials revoke` | `socials_revoke` | Revoke one device (needs --confirm); revoking this Mac clears it here | `creatoros socials revoke phone-1 --confirm` |
 | `socials clear-local` | `socials_clear_local` | Forget Socials on this Mac (cache and credential), revoking it on the server when reachable (needs --confirm) | `creatoros socials clear-local --confirm` |
 | `socials delete-all` | `socials_delete_all` | Delete every platform's tokens and data on the server; devices stay enrolled (needs --confirm) | `creatoros socials delete-all --confirm` |

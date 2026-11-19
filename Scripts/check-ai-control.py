@@ -792,6 +792,8 @@ try:
         check(all(c == 0 for c, _ in reads), 'two concurrent socials reads both answer (reads take no writer token)')
         check(mcp_call('socials_summary', {})['summary']['youtube']['channelTitle'] == 'Fixture Channel', 'MCP socials_summary through the shim')
         check(mcp_call('socials_history', {'days': 28})['history'] is not None, 'MCP socials_history passes an integer')
+        check(command('socials', 'rename', 'phone-1', '--name', 'iPhone 18 Pro Max')['name'] == 'iPhone 18 Pro Max' and 'POST /v1/devices/phone-1/rename' in worker_log, 'socials rename sends the new name to the server')
+        check(mcp_call('socials_rename', {'device': 'phone-1', 'name': 'iPad Pro'})['name'] == 'iPad Pro', 'MCP socials_rename through the shim')
         check(command('socials', 'revoke', 'phone-1', '--confirm')['thisMac'] is False, 'socials revoke of another device keeps this Mac set up')
         check(command('socials', 'delete-all', '--confirm')['configured'], 'socials delete-all with --confirm keeps this Mac enrolled')
         check(command('socials', 'disconnect', '--confirm')['configured'], 'socials disconnect with --confirm')

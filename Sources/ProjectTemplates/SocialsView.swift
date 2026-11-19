@@ -468,6 +468,8 @@ struct SocialsAccountsSheet: View {
     @State private var confirmDeleteAll = false
     @State private var confirmClear = false
     @State private var revoking: SocialsDevice?
+    @State private var renaming: SocialsDevice?
+    @State private var newName = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
@@ -501,6 +503,7 @@ struct SocialsAccountsSheet: View {
                                     .font(TypeStyle.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
+                            Button("Rename…") { newName = device.name; renaming = device }.help("Give \(device.name) a clearer name")
                             Button("Revoke…") { revoking = device }.help("Stop \(device.name) reading Socials")
                         }
                     }
@@ -543,6 +546,12 @@ struct SocialsAccountsSheet: View {
         .confirmationDialog("Clear Socials data on this Mac?", isPresented: $confirmClear) {
             Button("Clear", role: .destructive) { Task { await s.clearLocal(); dismiss() } }
         } message: { Text("This Mac forgets its cached figures and its device credential, and asks your Socials server to revoke it. You will need a new code to set it up again.") }
+        .alert("Rename \(renaming?.name ?? "device")", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { device in
+            TextField("Name", text: $newName)
+            Button("Rename") { Task { try? await s.rename(device.id, to: newName) } }
+                .disabled({ let n = newName.trimmingCharacters(in: .whitespacesAndNewlines); return n.isEmpty || n.utf16.count > 100 }())
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in Text("iPhones all report themselves as \"iPhone\", so a name such as \"iPhone 18 Pro Max\" tells them apart.") }
         .confirmationDialog(revoking?.current == true ? "Revoke this Mac?" : "Revoke \(revoking?.name ?? "device")?",
                             isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), presenting: revoking) { device in
             Button("Revoke", role: .destructive) { Task { if (try? await s.revoke(device.id)) == true { dismiss() } } }
