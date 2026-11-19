@@ -1,5 +1,6 @@
 #!/bin/zsh
 set -euo pipefail
+CHANNEL_ICON="$(zsh "$(cd "$(dirname "$0")" && pwd)/Scripts/channel-icon.sh")"
 cd "${0:A:h}"
 # The commit this builds, taken before compiling ("-dirty" with uncommitted changes); release.sh publishes only a
 # clean HEAD's build.
@@ -11,9 +12,7 @@ OUTPUT_ROOT="${CONTENT_TEMPLATE_OUTPUT_ROOT:-../Outputs}"
 APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)
 APP_NAME=$(/usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' Resources/Info.plist)
 APP_CHANNEL=$(/usr/libexec/PlistBuddy -c 'Print CreatorOSChannel' Resources/Info.plist)
-ICON_SOURCE="Resources/AppIcon.icns"
-if [[ "$APP_CHANNEL" == "α" ]]; then ICON_SOURCE="Resources/AppIconAlpha.icns"; fi
-[[ -f "$ICON_SOURCE" ]] || { print -u2 "Channel icon is missing: $ICON_SOURCE"; exit 1; }
+ICON_SOURCE="$CHANNEL_ICON"
 CHANNEL_SUFFIX="${APP_CHANNEL:+ $APP_CHANNEL}"
 ARCHIVE_PATH="$OUTPUT_ROOT/$APP_NAME $APP_VERSION$CHANNEL_SUFFIX.zip"
 if [[ -e "$ARCHIVE_PATH" ]]; then
