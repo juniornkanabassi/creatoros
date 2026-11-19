@@ -3,7 +3,7 @@ import { page, privacy } from "./privacy";
 import { TOKEN_URL, readYouTube, wipe } from "./youtube";
 
 const PLATFORMS = ["youtube"];
-const SCOPES = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly";
+const SCOPES = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/yt-analytics-monetary.readonly";
 const GAP_MS = 20 * 60_000; // failed reads closer than this belong to one gap (cron runs every 15 minutes)
 const PAIR_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
