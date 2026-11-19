@@ -8,7 +8,7 @@ The contract (routes, JSON shapes, auth, read schedule, retention) is in [`../do
 
 ## One-time deploy
 
-Run these from this folder. Nothing here has been deployed yet, and `database_id` in `wrangler.jsonc` is a placeholder until step 2.
+Run these from this folder for a fresh set-up. The live Worker is already set up (`database_id` is filled in), so an update needs only `npm ci`, `npx wrangler d1 migrations apply social-stats --remote` (it says when nothing is pending), `npm test` and `npx wrangler deploy`.
 
 1. `npm install`. (npm 12 blocks install scripts, so `package.json` lists `workerd` and `esbuild` under `allowScripts`.)
 2. `npx wrangler login`, then `npx wrangler d1 create social-stats`. Paste the printed `database_id` over `REPLACE_AT_DEPLOY` in `wrangler.jsonc`.
