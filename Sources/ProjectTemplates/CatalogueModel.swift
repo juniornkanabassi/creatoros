@@ -98,6 +98,41 @@ extension AppModel {
             lib.locations = locations
         }
     }
+    /// Each Mac keeps its own list, and iCloud carries a project folder made on another Mac but not its `Icon\r` files.
+    /// When CreatorOS comes forward, add new folders in each format's destination, take their stage from the Finder tag
+    /// the other Mac wrote, and put their folder icons back. Folders already listed are never touched.
+    func adoptProjectsFromOtherMacs() {
+        guard storeUsable, !busy, writer == nil, !runtime.isIsolated else { return }
+        let roots = Set(library.presets.map(\.destination).filter { !$0.isEmpty && FileManager.default.fileExists(atPath: $0) })
+        guard !roots.isEmpty else { return }
+        run("Checking for projects from your other Macs", cancelNote: "Nothing was added.") { token, _ in
+            roots.flatMap { root -> [(ProjectRecord, [String])] in
+                guard let found = try? Catalogue.discover(root: URL(fileURLWithPath: root), cancellation: token) else { return [] }
+                return found.projects.map { ($0, ((try? FinderTags.read(URL(fileURLWithPath: $0.path))) ?? []).map(\.name)) }
+            }
+        } completion: { found in
+            var seen = Set(self.library.projects.map(\.path))
+            let fresh = found.compactMap { item -> ProjectRecord? in
+                var record = item.0
+                guard seen.insert(record.path).inserted else { return nil }
+                record.stage = item.1.first { self.library.stages(for: .of(format: record.format)).contains($0) }
+                return record
+            }
+            if !fresh.isEmpty { self.status = "Added \(fresh.count) project\(fresh.count == 1 ? "" : "s") from your other Macs" }
+            guard !fresh.isEmpty else { return }
+            do { try self.mutate { $0.projects = Catalogue.merge(fresh, into: $0.projects) } }
+            catch { self.error = error.localizedDescription; return }
+            // After this run gives up the writer slot, restore icons one project at a time.
+            Task { @MainActor in self.restoreMissingIcons(fresh) }
+        }
+    }
+    private func restoreMissingIcons(_ records: [ProjectRecord]) {
+        guard let record = records.first else { return }
+        let rest = Array(records.dropFirst())
+        let hasIcon = FileManager.default.fileExists(atPath: record.path + "/Icon\r")
+        guard !hasIcon, let set = iconRestoreCandidates(for: record, format: record.format).first(where: \.available) else { return restoreMissingIcons(rest) }
+        restoreIcons(record, format: record.format, setID: set.id) { _ in self.restoreMissingIcons(rest) }
+    }
     func addExisting() {
         guard let url = folderPanel(title: "Add an existing project") else { return }
         do { try runtime.requireWritable(url) } catch { self.error = error.localizedDescription; return }

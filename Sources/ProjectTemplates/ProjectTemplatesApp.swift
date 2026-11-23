@@ -114,6 +114,7 @@ extension NSSplitView { @objc func refuseAutosaveName(_ name: String?) {} }
                     model.startControl(); model.refresh()
                     WindowSetup.apply(zoom: { model.zoom($0) }, reset: { model.zoomLevel = 0 })
                 }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.adoptProjectsFromOtherMacs() }
         }
         .defaultSize(width: 1280, height: 820)
         .commands {
