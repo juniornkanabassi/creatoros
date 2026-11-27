@@ -156,7 +156,7 @@ def compare(rig, base, now):
     """C1-C3, M5-M7, M9 and the skill invocations, against the frozen main-branch contract."""
     for key, was in base['cli'].items():
         cur = now['cli'][key]
-        if key.split()[0] in ('--help', 'help'):
+        if '--help' in key.split() or key == 'help':
             record('C1', cur == was, 'pitfall 6: help "%s" is byte-identical to main (version aside)' % key)
         elif key == 'mcp-manifest':
             cur_obj, was_obj = json.loads(cur['stdout']), json.loads(was['stdout'])

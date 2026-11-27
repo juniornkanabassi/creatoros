@@ -2,7 +2,7 @@
   "app": "creatoros",
   "note": "Synthetic only. The fake app (fake_app.py) answers the CLI's control socket under a disposable --data-directory; unlisted actions echo {action, params}.",
   "cli": {
-    "help_argv": [["--help"], ["help"]],
+    "help_argv": [["--help"], ["help"], ["project", "list", "--help"], ["socials", "delete-all", "--help"]],
     "version_argv": [["--version"], ["--version", "--json"]],
     "manifest_argv": ["mcp-manifest"],
     "read_probe": {"argv": ["status", "--json"], "exit": 0},
