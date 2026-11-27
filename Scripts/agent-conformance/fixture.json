@@ -30,7 +30,7 @@
     {"source": ".agents/skills/short-commentary/references/publishing.md", "argv": ["project", "set-stage", "201", "--format", "Short", "--stage", "Published", "--json"]},
     {"source": "README.md", "argv": ["project", "list", "--format", "Short", "--limit", "10"]}
   ],
-  "environment": ["HOME", "TMPDIR", "PATH", "CREATOROS_DATA_DIRECTORY", "MCP_CLI", "NO_COLOR", "LANG"],
+  "environment": ["HOME", "CFFIXED_USER_HOME", "TMPDIR", "PATH", "CREATOROS_DATA_DIRECTORY", "MCP_CLI", "NO_COLOR", "LANG"],
   "responses": {
     "status": {"ok": true, "result": {"running": true, "pid": 4242, "version": "fixture", "page": "projects"}},
     "project.list": {"ok": true, "result": {"projects": [{"id": "F1", "name": "001 — Short — Fixture", "format": "Short", "stage": "Editing"}], "total": 1}},

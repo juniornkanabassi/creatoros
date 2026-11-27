@@ -3,10 +3,11 @@
 # The real creatoros CLI and the real MCP adapter run against a fake app on a disposable control socket; nothing launches
 # CreatorOS, shows a window or reads a real library. The shared harness also runs the app suite in harness-fixture.json
 # (CoreChecks and Scripts/agent-conformance/check.py, which holds the frozen 1.9.1 transcripts and the pitfall tests).
+# Do not run it under lockf: the app-suite commands take /private/tmp/aistd-xcode.lock themselves.
 #   zsh Scripts/agent-conformance.sh [creatoros binary]     reports: $AGENT_REPORT_DIR (default /private/tmp/aistd-build)
 set -euo pipefail
 cd "${0:A:h}/.."
-development="${DEVELOPMENT_ROOT:-$HOME/JuniorOS/02 Projects/Development}"
+development="${AGENT_DEVELOPMENT_ROOT:-${DEVELOPMENT_ROOT:-$HOME/JuniorOS/02 Projects/Development}}"
 reports="${AGENT_REPORT_DIR:-/private/tmp/aistd-build}"
 build="${CREATOROS_BUILD:-/private/tmp/aistd-build/creatoros}"
 mkdir -p "$reports"

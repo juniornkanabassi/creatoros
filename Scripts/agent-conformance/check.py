@@ -48,7 +48,7 @@ class Rig:
         self.server = None
         # Credentials-free: only the keys the fixture permits, all pointing inside the scratch tree.
         self.env = {'PATH': '/usr/bin:/bin:/usr/sbin:/sbin:' + str(pathlib.Path(shutil.which('node')).parent),
-                    'HOME': str(self.dir / 'home'), 'TMPDIR': str(self.dir / 'tmp') + '/', 'LANG': 'en_GB.UTF-8',
+                    'HOME': str(self.dir / 'home'), 'CFFIXED_USER_HOME': str(self.dir / 'home'), 'TMPDIR': str(self.dir / 'tmp') + '/', 'LANG': 'en_GB.UTF-8',
                     'CREATOROS_DATA_DIRECTORY': str(self.data), 'MCP_CLI': str(self.cli), 'NO_COLOR': '1'}
         assert set(self.env) <= set(fixture['environment'])
 
