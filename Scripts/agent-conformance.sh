@@ -39,10 +39,10 @@ cp "$cli" "$scratch/Contents/MacOS/creatoros"
 cp Resources/Info.plist "$scratch/Contents/Info.plist"
 cp mcp/creatoros-mcp.mjs "$scratch/Contents/Resources/mcp/"  # finds ../../MacOS/creatoros as in the bundle
 argv() { python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "$@"; }
-status=0
+harness_rc=0
 python3 -I "$harness" --cli "$(argv "$scratch/Contents/MacOS/creatoros")" \
     --mcp "$(argv "$(command -v node)" "$scratch/Contents/Resources/mcp/creatoros-mcp.mjs")" \
     --fixture Scripts/agent-conformance/harness-fixture.json --baseline Scripts/agent-conformance/harness-baseline.json \
-    --home "$scratch/run" --revision "$revision" --report "$reports/creatoros-harness-report.json" || status=$?
-print "own checks exit $own, harness exit $status, reports in $reports"
-(( own == 0 && status == 0 ))
+    --home "$scratch/run" --revision "$revision" --report "$reports/creatoros-harness-report.json" || harness_rc=$?
+print "own checks exit $own, harness exit $harness_rc, reports in $reports"
+(( own == 0 && harness_rc == 0 ))
