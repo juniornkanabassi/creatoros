@@ -398,6 +398,10 @@
    "project_workspace_bin": {
     "destructiveHint": true
    },
+   "project_open_file": {
+    "readOnlyHint": false,
+    "openWorldHint": true
+   },
    "socials_summary": {
     "readOnlyHint": true,
     "openWorldHint": true

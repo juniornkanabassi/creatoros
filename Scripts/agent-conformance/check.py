@@ -159,8 +159,10 @@ def compare(rig, base, now):
         if '--help' in key.split() or key == 'help':
             record('C1', cur == was, 'pitfall 6: help "%s" is byte-identical to main (version aside)' % key)
         elif key == 'mcp-manifest':
-            cur_obj, was_obj = json.loads(cur['stdout']), json.loads(was['stdout'])
-            record('C1', cur['exit'] == 0 and cur_obj['tools'] == was_obj['tools'] and set(was_obj) <= set(cur_obj), 'mcp-manifest keeps the exact tool objects and top-level keys')
+            record('C1', cur == was, 'mcp-manifest stdout, stderr and exit byte-identical to main (version aside)')
+            extra = rig.run(['mcp-manifest', 'annotations'])
+            obj = json.loads(extra['stdout'])
+            record('C1', extra['exit'] == 0 and {k: v for k, v in obj.items() if k != 'annotations'} == json.loads(rig.run(['mcp-manifest'])['stdout']) and set(obj['annotations']) == {t['name'] for t in obj['tools']}, 'opt-in "mcp-manifest annotations" adds only the annotations map by tool name')
         else:
             record('C2' if 'json' in key else 'C1', cur == was, 'CLI "%s" output, streams and exit %s unchanged' % (key, was['exit']))
     record('C3', all(now['cli'][k]['exit'] == v['exit'] for k, v in base['cli'].items()), 'every baseline CLI exit code is preserved')
@@ -239,13 +241,16 @@ def modern(rig):
     record('M8', len(disc['instructions']) <= 2000, 'server instructions are %d characters (target 2000)' % len(disc['instructions']))
     tools = d['7']['result']['tools']
     legacy = json.loads(rig.run(['mcp-manifest'])['stdout'])
+    record('C1', set(legacy) == {'version', 'tools'}, 'plain mcp-manifest has only version and tools (annotations are opt-in)')
     record('M7', [t['name'] for t in tools] == [t['name'] for t in legacy['tools']] and all({k: t[k] for k in ('name', 'description', 'inputSchema', '_meta')} == l for t, l in zip(tools, legacy['tools'])), 'modern tools/list reuses the production catalogue in its order')
     hints = ('readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint')
     record('M7', all(isinstance(t.get('title'), str) and t['title'] and set(t.get('annotations', {})) == set(hints) and all(isinstance(v, bool) for v in t['annotations'].values()) for t in tools), 'every modern tool has a title and all four boolean hints')
     by = {t['name']: t for t in tools}
     mutating = {t['name'] for t in legacy['tools'] if t['_meta']['creatoros']['action'] in MUTATES}
     record('M7', not any(by[n]['annotations']['readOnlyHint'] for n in mutating), 'no tool that takes the writer lock claims readOnlyHint')
-    record('M7', all(by[n]['annotations']['openWorldHint'] for n in by if n.startswith('socials_') and n != 'socials_clear_local') and not any(by[n]['annotations']['openWorldHint'] for n in by if not n.startswith('socials_')), 'only Socials tools (server calls) claim openWorldHint')
+    handoffs = {'project_reveal', 'project_open_file', 'project_open_premiere'}
+    record('M7', all(by[n]['annotations']['openWorldHint'] for n in handoffs), 'pitfall 3: hand-offs to Finder, a default app (HTML can load remote assets) or Premiere claim openWorldHint')
+    record('M7', all(by[n]['annotations']['openWorldHint'] for n in by if n.startswith('socials_') and n != 'socials_clear_local') and not any(by[n]['annotations']['openWorldHint'] for n in by if not n.startswith('socials_') and n not in handoffs), 'only Socials tools and the three hand-offs claim openWorldHint')
     record('M7', all(by[n]['annotations']['destructiveHint'] for n in by if re.search(r'_(remove|delete_all|disconnect|revoke|bin|strip)$', n)), 'remove/delete/revoke/bin/strip tools are marked destructive')
     additive = {'project_create', 'project_register', 'idea_add', 'idea_create_workspace', 'field_add', 'template_import', 'set_create', 'compat_check',
                 'project_reveal', 'project_open_file', 'project_open_premiere', 'socials_refresh', 'socials_connect'}

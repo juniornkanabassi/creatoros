@@ -186,6 +186,7 @@ do {
     let actions = Set(ControlCommand.all.map(\.action))
     try check(Set(ControlCommand.hintFlags.keys) == actions, "every control command has MCP behaviour hints, and no hint names a missing command")
     try check(ControlCommand.all.allSatisfy { !$0.mutates || !ControlCommand.hintFlags[$0.action]!.contains("r") }, "no command that takes the writer lock is marked read-only")
+    try check(["project.reveal", "project.open-file", "project.open-premiere"].allSatisfy { ControlCommand.hintFlags[$0]!.contains("w") }, "hand-offs to Finder, a default app or Premiere are open-world")
     let args = ProcessInfo.processInfo.arguments
     if let index = args.firstIndex(of: "--master"), args.indices.contains(index + 1) {
         let master = URL(fileURLWithPath: args[index + 1]).resolvingSymlinksInPath()

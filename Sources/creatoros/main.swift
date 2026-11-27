@@ -99,11 +99,12 @@ do {
             } else { flags[key] = value }
         } else { words.append(arg) }
     }
-    if words == ["mcp-manifest"] {
+    if words == ["mcp-manifest"] || words == ["mcp-manifest", "annotations"] {
         guard flags.isEmpty, !sawShow else { throw fail("usage", "mcp-manifest accepts only global output/data flags.") }
-        // `annotations` (title and MCP hints by tool name) feeds the 2026-07-28 path only; `tools` stays as shipped.
-        print(json(["version": version, "tools": commands.map(\.manifest),
-                    "annotations": Dictionary(uniqueKeysWithValues: commands.map { ($0.tool, $0.annotations) })])); exit(0)
+        var manifest: [String: Any] = ["version": version, "tools": commands.map(\.manifest)]
+        // Opt-in for the MCP shim's 2026-07-28 path (title and hints by tool name); plain `mcp-manifest` stays exactly as in 1.9.1.
+        if words.count == 2 { manifest["annotations"] = Dictionary(uniqueKeysWithValues: commands.map { ($0.tool, $0.annotations) }) }
+        print(json(manifest)); exit(0)
     }
     let action = words.first == "status" ? "status" : words.prefix(2).joined(separator: ".")
     guard let command = commands.first(where: { $0.action == action }) else { throw fail("usage", "Unknown command. See --help.") }
