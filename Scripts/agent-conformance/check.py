@@ -117,6 +117,11 @@ def legacy_probes():
             {'jsonrpc': '2.0', 'id': 12, 'method': 'tools/call', 'params': {'name': 'stage_set', 'arguments': {'board': 'live', 'stages': ['Soon, maybe', 'Done'], 'dryRun': True}}},
             {'jsonrpc': '2.0', 'id': 13, 'method': 'tools/call', 'params': {'name': 'project_list', 'arguments': {'limit': 0}}},
         ],
+        'odd_ids': [{'jsonrpc': '2.0', 'id': {'a': 1}, 'method': 'ping'}, {'jsonrpc': '2.0', 'id': 1.5, 'method': 'ping'},
+                    {'jsonrpc': '2.0', 'id': None, 'method': 'ping'}, {'jsonrpc': '2.0', 'id': True, 'method': 'tools/list'},
+                    {'jsonrpc': '2.0', 'id': 'x', 'method': 'no/such'}, {'jsonrpc': '2.0', 'id': [1], 'method': 'ping'},
+                    {'jsonrpc': '2.0', 'id': 7, 'method': 'tools/call', 'params': {'name': 'status', 'arguments': None}},
+                    {'jsonrpc': '2.0', 'id': 8, 'method': 'tools/call', 'params': 'x'}, {'jsonrpc': '2.0', 'id': 9, 'method': 'tools/call'}],
         'bad_json': ['{not json'],
         'invalid_rpc': [{'jsonrpc': '1.0', 'id': 1, 'method': 'ping'}, {'id': 2}, [1, 2]],
         'notification_only': [{'jsonrpc': '2.0', 'method': 'notifications/initialized'}, {'jsonrpc': '2.0', 'method': 'notifications/cancelled', 'params': {'requestId': 1}}],
@@ -147,18 +152,12 @@ def capture(rig):
     return out
 
 
-def subsequence(needles, haystack):
-    it = iter(haystack)
-    return all(any(n == h for h in it) for n in needles)
-
-
 def compare(rig, base, now):
     """C1-C3, M5-M7, M9 and the skill invocations, against the frozen main-branch contract."""
     for key, was in base['cli'].items():
         cur = now['cli'][key]
         if key.split()[0] in ('--help', 'help'):
-            ok = cur['exit'] == was['exit'] and subsequence(was['stdout'].splitlines(), cur['stdout'].splitlines())
-            record('C1', ok, 'help "%s" keeps every baseline line in order (additions allowed)' % key)
+            record('C1', cur == was, 'pitfall 6: help "%s" is byte-identical to main (version aside)' % key)
         elif key == 'mcp-manifest':
             cur_obj, was_obj = json.loads(cur['stdout']), json.loads(was['stdout'])
             record('C1', cur['exit'] == 0 and cur_obj['tools'] == was_obj['tools'] and set(was_obj) <= set(cur_obj), 'mcp-manifest keeps the exact tool objects and top-level keys')
@@ -178,7 +177,7 @@ def compare(rig, base, now):
                     if name == 'initialize_2025-11-25':
                         record('M1', reply['result']['protocolVersion'] == '2025-11-25', 'legacy initialize offering 2025-11-25 gets 2025-11-25')
                         reply['result']['protocolVersion'] = '2025-06-18'  # the only intended legacy change (M1)
-        record('M5' if name in ('bad_json', 'invalid_rpc', 'notification_only') else 'M1', cur == was, 'legacy transcript "%s" matches main' % name)
+        record('M5' if name in ('bad_json', 'invalid_rpc', 'notification_only', 'odd_ids') else 'M1', cur == was, 'pitfall 5: legacy transcript "%s" byte-exact with main' % name)
 
 
 def modern_meta(extra=None, **drop):
@@ -249,7 +248,7 @@ def modern(rig):
     record('M7', all(by[n]['annotations']['openWorldHint'] for n in by if n.startswith('socials_') and n != 'socials_clear_local') and not any(by[n]['annotations']['openWorldHint'] for n in by if not n.startswith('socials_')), 'only Socials tools (server calls) claim openWorldHint')
     record('M7', all(by[n]['annotations']['destructiveHint'] for n in by if re.search(r'_(remove|delete_all|disconnect|revoke|bin|strip)$', n)), 'remove/delete/revoke/bin/strip tools are marked destructive')
     additive = {'project_create', 'project_register', 'idea_add', 'idea_create_workspace', 'field_add', 'template_import', 'set_create', 'compat_check',
-                'project_open', 'project_reveal', 'project_open_file', 'project_open_premiere', 'socials_refresh', 'socials_connect'}
+                'project_reveal', 'project_open_file', 'project_open_premiere', 'socials_refresh', 'socials_connect'}
     record('M7', all(by[n]['annotations']['destructiveHint'] for n in mutating - additive), 'pitfall 3: every writer that is not purely additive is destructive')
     wrong = sorted(n for n, t in by.items() if not t['annotations']['readOnlyHint'] and not t['annotations']['destructiveHint'] and n not in additive)
     record('M7', not wrong, 'pitfall 3: only creating, opening, refreshing a cache or getting a consent link is non-destructive (others: %s)' % wrong)

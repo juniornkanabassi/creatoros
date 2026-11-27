@@ -2751,6 +2751,2672 @@
    "exit": 0,
    "replies": []
   },
+  "odd_ids": {
+   "exit": 0,
+   "replies": [
+    {
+     "error": {
+      "code": -32601,
+      "message": "Unknown method"
+     },
+     "id": "x",
+     "jsonrpc": "2.0"
+    },
+    {
+     "id": 1.5,
+     "jsonrpc": "2.0",
+     "result": {}
+    },
+    {
+     "id": 7,
+     "jsonrpc": "2.0",
+     "result": {
+      "content": [
+       {
+        "text": "{\"page\":\"projects\",\"pid\":4242,\"running\":true,\"version\":\"fixture\"}",
+        "type": "text"
+       }
+      ]
+     }
+    },
+    {
+     "error": {
+      "code": -32602,
+      "message": "Unknown tool or invalid arguments"
+     },
+     "id": 8,
+     "jsonrpc": "2.0"
+    },
+    {
+     "error": {
+      "code": -32602,
+      "message": "Unknown tool or invalid arguments"
+     },
+     "id": 9,
+     "jsonrpc": "2.0"
+    },
+    {
+     "id": [
+      1
+     ],
+     "jsonrpc": "2.0",
+     "result": {}
+    },
+    {
+     "id": null,
+     "jsonrpc": "2.0",
+     "result": {}
+    },
+    {
+     "id": true,
+     "jsonrpc": "2.0",
+     "result": {
+      "tools": [
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "status",
+          "positional": null,
+          "words": [
+           "status"
+          ]
+         }
+        },
+        "description": "Read app and GUI state without launching",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "status"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "library.stats",
+          "positional": null,
+          "words": [
+           "library",
+           "stats"
+          ]
+         }
+        },
+        "description": "Count visible library records",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "library_stats"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.list",
+          "positional": null,
+          "words": [
+           "project",
+           "list"
+          ]
+         }
+        },
+        "description": "List projects on ticked locations; --deep also matches text inside documents",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "deep": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "includeIdeas": {
+           "type": "boolean"
+          },
+          "limit": {
+           "maximum": 200,
+           "minimum": 1,
+           "type": "integer"
+          },
+          "offset": {
+           "minimum": 0,
+           "type": "integer"
+          },
+          "search": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "stage": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "project_list"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.status",
+          "positional": "project",
+          "words": [
+           "project",
+           "status"
+          ]
+         }
+        },
+        "description": "Inspect a project or idea: stage, pin, campaign, editor, series, notes, workspace, previous paths, availability",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_status"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.open",
+          "positional": "project",
+          "words": [
+           "project",
+           "open"
+          ]
+         }
+        },
+        "description": "Select a project in the GUI (--page pipeline shows it on the board)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "page": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "show": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_open"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.refresh",
+          "positional": "project",
+          "words": [
+           "project",
+           "refresh"
+          ]
+         }
+        },
+        "description": "Re-read a project's folder state, as the Refresh Project menu does, and try to relink it if missing",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_refresh"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.reveal",
+          "positional": "project",
+          "words": [
+           "project",
+           "reveal"
+          ]
+         }
+        },
+        "description": "Open the project folder in Finder",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "show": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_reveal"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.create",
+          "positional": null,
+          "words": [
+           "project",
+           "create"
+          ]
+         }
+        },
+        "description": "Create and register a project, or start one from an idea; --dry-run previews name, plan and compatibility",
+        "inputSchema": {
+         "additionalProperties": false,
+         "anyOf": [
+          {
+           "required": [
+            "format",
+            "title"
+           ]
+          },
+          {
+           "required": [
+            "fromIdea"
+           ]
+          }
+         ],
+         "properties": {
+          "campaign": {
+           "maxLength": 4096,
+           "type": "string"
+          },
+          "destination": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "dryRun": {
+           "type": "boolean"
+          },
+          "extra": {
+           "additionalProperties": {
+            "maxLength": 4096,
+            "type": "string"
+           },
+           "type": "object"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "fromIdea": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "number": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "plainFolders": {
+           "type": "boolean"
+          },
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "show": {
+           "type": "boolean"
+          },
+          "template": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "title": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "project_create"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.rename",
+          "positional": "project",
+          "words": [
+           "project",
+           "rename"
+          ]
+         }
+        },
+        "description": "Preview or apply the app's reviewed project rename",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "campaign": {
+           "maxLength": 4096,
+           "type": "string"
+          },
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "ignoreOpenApps": {
+           "type": "boolean"
+          },
+          "number": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "show": {
+           "type": "boolean"
+          },
+          "title": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "updateHeadings": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_rename"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.pin",
+          "positional": "project",
+          "words": [
+           "project",
+           "pin"
+          ]
+         }
+        },
+        "description": "Pin a project to the top of the list (idempotent)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_pin"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.unpin",
+          "positional": "project",
+          "words": [
+           "project",
+           "unpin"
+          ]
+         }
+        },
+        "description": "Unpin a project (idempotent)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_unpin"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.set-stage",
+          "positional": "project",
+          "words": [
+           "project",
+           "set-stage"
+          ]
+         }
+        },
+        "description": "Move a project or idea to a stage on its own board; the Finder tag is written before replying",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "stage": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project",
+          "stage"
+         ],
+         "type": "object"
+        },
+        "name": "project_set_stage"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.update",
+          "positional": "project",
+          "words": [
+           "project",
+           "update"
+          ]
+         }
+        },
+        "description": "Edit pipeline details; an empty value clears. Series is comma separated",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "campaign": {
+           "maxLength": 4096,
+           "type": "string"
+          },
+          "editor": {
+           "maxLength": 4096,
+           "type": "string"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "notes": {
+           "maxLength": 4096,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "series": {
+           "maxLength": 4096,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_update"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.relocate",
+          "positional": "project",
+          "words": [
+           "project",
+           "relocate"
+          ]
+         }
+        },
+        "description": "Point a record at a folder you name (Locate Folder); the record takes the folder's name",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "path": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project",
+          "path"
+         ],
+         "type": "object"
+        },
+        "name": "project_relocate"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.find-moved",
+          "positional": "project",
+          "words": [
+           "project",
+           "find-moved"
+          ]
+         }
+        },
+        "description": "Search the ticked drives for a moved folder; relinks only when exactly one safe match exists",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_find_moved"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.icons-strip",
+          "positional": "project",
+          "words": [
+           "project",
+           "icons-strip"
+          ]
+         }
+        },
+        "description": "Remove folder icons so the project can go to LucidLink (the template keeps them)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_icons_strip"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.icons-restore",
+          "positional": "project",
+          "words": [
+           "project",
+           "icons-restore"
+          ]
+         }
+        },
+        "description": "Put a template set's folder icons back; later folders such as 06 Media Revised inherit the icon of the folder their name extends",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "formatAs": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "set": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_icons_restore"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.remove",
+          "positional": "project",
+          "words": [
+           "project",
+           "remove"
+          ]
+         }
+        },
+        "description": "Remove a project from the list; its folder is never touched",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_remove"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.workspace-detach",
+          "positional": "project",
+          "words": [
+           "project",
+           "workspace-detach"
+          ]
+         }
+        },
+        "description": "Keep a started idea's old workspace folder and stop linking it",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_workspace_detach"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.workspace-bin",
+          "positional": "project",
+          "words": [
+           "project",
+           "workspace-bin"
+          ]
+         }
+        },
+        "description": "Move a started idea's old workspace to the Bin (needs --confirm)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "confirm": {
+           "type": "boolean"
+          },
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_workspace_bin"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.register",
+          "positional": null,
+          "words": [
+           "project",
+           "register"
+          ]
+         }
+        },
+        "description": "Add one existing project folder to the list (Add Existing Project)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "path": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "path"
+         ],
+         "type": "object"
+        },
+        "name": "project_register"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.files",
+          "positional": "project",
+          "words": [
+           "project",
+           "files"
+          ]
+         }
+        },
+        "description": "List a project's files and folders (bounded; no symlinks or package contents)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "limit": {
+           "maximum": 200,
+           "minimum": 1,
+           "type": "integer"
+          },
+          "offset": {
+           "minimum": 0,
+           "type": "integer"
+          },
+          "path": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_files"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.open-file",
+          "positional": "project",
+          "words": [
+           "project",
+           "open-file"
+          ]
+         }
+        },
+        "description": "Open a project document in its default app with the browser's safety checks",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "path": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "show": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "project",
+          "path"
+         ],
+         "type": "object"
+        },
+        "name": "project_open_file"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.add-files",
+          "positional": "project",
+          "words": [
+           "project",
+           "add-files"
+          ]
+         }
+        },
+        "description": "Move or copy a file or folder into a project as a browser drop does; never overwrites",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "copy": {
+           "type": "boolean"
+          },
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "from": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "to": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project",
+          "from"
+         ],
+         "type": "object"
+        },
+        "name": "project_add_files"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "project.open-premiere",
+          "positional": "project",
+          "words": [
+           "project",
+           "open-premiere"
+          ]
+         }
+        },
+        "description": "List a project's Premiere documents, or open one with --file",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "file": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "show": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "project_open_premiere"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "idea.add",
+          "positional": null,
+          "words": [
+           "idea",
+           "add"
+          ]
+         }
+        },
+        "description": "Add an idea to the first column (recordings only)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "campaign": {
+           "maxLength": 4096,
+           "type": "string"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "notes": {
+           "maxLength": 4096,
+           "type": "string"
+          },
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "title": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "title",
+          "format"
+         ],
+         "type": "object"
+        },
+        "name": "idea_add"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "idea.remove",
+          "positional": "project",
+          "words": [
+           "idea",
+           "remove"
+          ]
+         }
+        },
+        "description": "Bin an idea; one with a workspace needs --trash-workspace",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "trashWorkspace": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "idea_remove"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "idea.create-workspace",
+          "positional": "project",
+          "words": [
+           "idea",
+           "create-workspace"
+          ]
+         }
+        },
+        "description": "Create a draft workspace folder for an idea",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "root": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "template": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project"
+         ],
+         "type": "object"
+        },
+        "name": "idea_create_workspace"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "idea.merge",
+          "positional": "project",
+          "words": [
+           "idea",
+           "merge"
+          ]
+         }
+        },
+        "description": "Fold an idea's empty-field metadata and notes into a project, then remove the idea (control only)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "into": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "intoFormat": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "project",
+          "into"
+         ],
+         "type": "object"
+        },
+        "name": "idea_merge"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "stage.list",
+          "positional": null,
+          "words": [
+           "stage",
+           "list"
+          ]
+         }
+        },
+        "description": "List both boards' stages with colours and record counts",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "stage_list"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "stage.set",
+          "positional": null,
+          "words": [
+           "stage",
+           "set"
+          ]
+         }
+        },
+        "description": "Replace a board's stage list (JSON array, at least two); reports records left on orphaned stages",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "board": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "dryRun": {
+           "type": "boolean"
+          },
+          "stages": {
+           "items": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+           },
+           "maxItems": 1000,
+           "type": "array"
+          }
+         },
+         "required": [
+          "board",
+          "stages"
+         ],
+         "type": "object"
+        },
+        "name": "stage_set"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "stage.rename",
+          "positional": null,
+          "words": [
+           "stage",
+           "rename"
+          ]
+         }
+        },
+        "description": "Rename a stage: its records, colour and saved filter move with it, and Finder tags are rewritten",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "board": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "dryRun": {
+           "type": "boolean"
+          },
+          "from": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "to": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "board",
+          "from",
+          "to"
+         ],
+         "type": "object"
+        },
+        "name": "stage_rename"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "stage.set-colour",
+          "positional": null,
+          "words": [
+           "stage",
+           "set-colour"
+          ]
+         }
+        },
+        "description": "Set a stage's colour (none, gray, green, purple, blue, yellow, red, orange)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "colour": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "stage": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "stage",
+          "colour"
+         ],
+         "type": "object"
+        },
+        "name": "stage_set_colour"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "stage.move-all",
+          "positional": null,
+          "words": [
+           "stage",
+           "move-all"
+          ]
+         }
+        },
+        "description": "Move every record in one stage to another on the same board, ignoring GUI filters",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "board": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "dryRun": {
+           "type": "boolean"
+          },
+          "from": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "to": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "from",
+          "to"
+         ],
+         "type": "object"
+        },
+        "name": "stage_move_all"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "settings.finder-tags",
+          "positional": null,
+          "words": [
+           "settings",
+           "finder-tags"
+          ]
+         }
+        },
+        "description": "Turn stage Finder tags on or off (--enabled / --no-enabled)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "enabled": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "enabled"
+         ],
+         "type": "object"
+        },
+        "name": "settings_finder_tags"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "library.tag-folders",
+          "positional": null,
+          "words": [
+           "library",
+           "tag-folders"
+          ]
+         }
+        },
+        "description": "Write stage tags onto every staged folder on a connected, ticked drive",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "library_tag_folders"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "field.list",
+          "positional": null,
+          "words": [
+           "field",
+           "list"
+          ]
+         }
+        },
+        "description": "List custom naming fields",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "field_list"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "field.add",
+          "positional": null,
+          "words": [
+           "field",
+           "add"
+          ]
+         }
+        },
+        "description": "Add a custom naming field",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "excludeFromName": {
+           "type": "boolean"
+          },
+          "name": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "type": "object"
+        },
+        "name": "field_add"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "field.update",
+          "positional": "field",
+          "words": [
+           "field",
+           "update"
+          ]
+         }
+        },
+        "description": "Rename a field or change whether it goes in the folder name",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "excludeFromName": {
+           "type": "boolean"
+          },
+          "field": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "includeInName": {
+           "type": "boolean"
+          },
+          "name": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "field"
+         ],
+         "type": "object"
+        },
+        "name": "field_update"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "field.remove",
+          "positional": "field",
+          "words": [
+           "field",
+           "remove"
+          ]
+         }
+        },
+        "description": "Remove a custom field; --dry-run reports the creation form value it would drop",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "field": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "field"
+         ],
+         "type": "object"
+        },
+        "name": "field_remove"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "format.list",
+          "positional": null,
+          "words": [
+           "format",
+           "list"
+          ]
+         }
+        },
+        "description": "List formats with destination, icon and readiness",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "format_list"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "format.set-destination",
+          "positional": null,
+          "words": [
+           "format",
+           "set-destination"
+          ]
+         }
+        },
+        "description": "Set where a format's projects are created (saved)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "path": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "format",
+          "path"
+         ],
+         "type": "object"
+        },
+        "name": "format_set_destination"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "format.set-icon",
+          "positional": null,
+          "words": [
+           "format",
+           "set-icon"
+          ]
+         }
+        },
+        "description": "Set a format's folder icon from an image or from another folder's icon",
+        "inputSchema": {
+         "additionalProperties": false,
+         "anyOf": [
+          {
+           "required": [
+            "image"
+           ]
+          },
+          {
+           "required": [
+            "fromFolder"
+           ]
+          }
+         ],
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "fromFolder": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "image": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "format"
+         ],
+         "type": "object"
+        },
+        "name": "format_set_icon"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "template.list",
+          "positional": null,
+          "words": [
+           "template",
+           "list"
+          ]
+         }
+        },
+        "description": "List template sets, variants and managed templates",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "template_list"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "template.files",
+          "positional": "template",
+          "words": [
+           "template",
+           "files"
+          ]
+         }
+        },
+        "description": "List a managed template's files (read-only; opening or editing templates stays in the GUI)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "limit": {
+           "maximum": 200,
+           "minimum": 1,
+           "type": "integer"
+          },
+          "offset": {
+           "minimum": 0,
+           "type": "integer"
+          },
+          "path": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "template": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "template"
+         ],
+         "type": "object"
+        },
+        "name": "template_files"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "template.import",
+          "positional": null,
+          "words": [
+           "template",
+           "import"
+          ]
+         }
+        },
+        "description": "Import a template folder or .pht; --dry-run returns the scan",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "mode": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "name": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "path": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "set": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "path",
+          "name",
+          "mode"
+         ],
+         "type": "object"
+        },
+        "name": "template_import"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "template.remove",
+          "positional": "template",
+          "words": [
+           "template",
+           "remove"
+          ]
+         }
+        },
+        "description": "Delete a managed template (its copy goes to the Bin) and drop its assignments",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "template": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "template"
+         ],
+         "type": "object"
+        },
+        "name": "template_remove"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "set.create",
+          "positional": null,
+          "words": [
+           "set",
+           "create"
+          ]
+         }
+        },
+        "description": "Create a template set, optionally mapping all formats to one template",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "fromTemplate": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "name": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "type": "object"
+        },
+        "name": "set_create"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "set.rename",
+          "positional": "set",
+          "words": [
+           "set",
+           "rename"
+          ]
+         }
+        },
+        "description": "Rename a template set",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "name": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "set": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "set",
+          "name"
+         ],
+         "type": "object"
+        },
+        "name": "set_rename"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "set.assign",
+          "positional": "set",
+          "words": [
+           "set",
+           "assign"
+          ]
+         }
+        },
+        "description": "Use a template for one format in a set",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "set": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "template": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "set",
+          "format",
+          "template"
+         ],
+         "type": "object"
+        },
+        "name": "set_assign"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "set.unassign",
+          "positional": "set",
+          "words": [
+           "set",
+           "unassign"
+          ]
+         }
+        },
+        "description": "Stop using a template for one format in a set",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "set": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "set",
+          "format"
+         ],
+         "type": "object"
+        },
+        "name": "set_unassign"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "set.remove",
+          "positional": "set",
+          "words": [
+           "set",
+           "remove"
+          ]
+         }
+        },
+        "description": "Delete a template set (templates stay)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "set": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "set"
+         ],
+         "type": "object"
+        },
+        "name": "set_remove"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "library.find-missing",
+          "positional": null,
+          "words": [
+           "library",
+           "find-missing"
+          ]
+         }
+        },
+        "description": "Find Missing Projects: relink the certain ones, report the rest",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "library_find_missing"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "library.duplicates",
+          "positional": null,
+          "words": [
+           "library",
+           "duplicates"
+          ]
+         }
+        },
+        "description": "Group projects registered under the same name",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "library_duplicates"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "location.list",
+          "positional": null,
+          "words": [
+           "location",
+           "list"
+          ]
+         }
+        },
+        "description": "List locations (key, mounted, hidden, colour, count) and saved scan locations",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "location_list"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "location.set",
+          "positional": "key",
+          "words": [
+           "location",
+           "set"
+          ]
+         }
+        },
+        "description": "Hide, show or recolour a location in the GUI; hidden locations disappear for every caller",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "colour": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "hidden": {
+           "type": "boolean"
+          },
+          "key": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "visible": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "key"
+         ],
+         "type": "object"
+        },
+        "name": "location_set"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "location.scan",
+          "positional": null,
+          "words": [
+           "location",
+           "scan"
+          ]
+         }
+        },
+        "description": "Scan a folder or saved location for projects; --dry-run lists them, --only registers a subset",
+        "inputSchema": {
+         "additionalProperties": false,
+         "anyOf": [
+          {
+           "required": [
+            "path"
+           ]
+          },
+          {
+           "required": [
+            "location"
+           ]
+          }
+         ],
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "location": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "only": {
+           "items": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+           },
+           "maxItems": 1000,
+           "type": "array"
+          },
+          "path": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "location_scan"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "location.remove",
+          "positional": "location",
+          "words": [
+           "location",
+           "remove"
+          ]
+         }
+        },
+        "description": "Forget a saved scan location (registered projects stay)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "dryRun": {
+           "type": "boolean"
+          },
+          "location": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "location"
+         ],
+         "type": "object"
+        },
+        "name": "location_remove"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "compat.check",
+          "positional": "project",
+          "words": [
+           "compat",
+           "check"
+          ]
+         }
+        },
+        "description": "Check names for LucidLink; --copy-to makes a corrected copy (--dry-run returns the rename proposal)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "anyOf": [
+          {
+           "required": [
+            "project"
+           ]
+          },
+          {
+           "required": [
+            "path"
+           ]
+          }
+         ],
+         "properties": {
+          "copyTo": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "dryRun": {
+           "type": "boolean"
+          },
+          "format": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "path": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "project": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "compat_check"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.status",
+          "positional": null,
+          "words": [
+           "socials",
+           "status"
+          ]
+         }
+        },
+        "description": "Socials set-up and YouTube connection state, last contact and read coverage (works before set-up)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_status"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.summary",
+          "positional": null,
+          "words": [
+           "socials",
+           "summary"
+          ]
+         }
+        },
+        "description": "YouTube figures as the API returns them: subscribers, last 28 days reported, newest video, with read times",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_summary"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.history",
+          "positional": null,
+          "words": [
+           "socials",
+           "history"
+          ]
+         }
+        },
+        "description": "Daily YouTube views, watch time and subscribers gained and lost for 7, 28 or 90 days",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "days": {
+           "minimum": 0,
+           "type": "integer"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_history"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.refresh",
+          "positional": null,
+          "words": [
+           "socials",
+           "refresh"
+          ]
+         }
+        },
+        "description": "Ask the Socials server to read YouTube now (at most once a minute), then return the summary",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_refresh"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.setup",
+          "positional": null,
+          "words": [
+           "socials",
+           "setup"
+          ]
+         }
+        },
+        "description": "Set Socials up on this Mac with the server address and its one-time code",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "code": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "url": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "url",
+          "code"
+         ],
+         "type": "object"
+        },
+        "name": "socials_setup"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.connect",
+          "positional": null,
+          "words": [
+           "socials",
+           "connect"
+          ]
+         }
+        },
+        "description": "Get the Google consent address to connect YouTube; --open also opens it in the browser",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "open": {
+           "type": "boolean"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_connect"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.disconnect",
+          "positional": null,
+          "words": [
+           "socials",
+           "disconnect"
+          ]
+         }
+        },
+        "description": "Disconnect YouTube and delete its data on the server (needs --confirm)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "confirm": {
+           "type": "boolean"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_disconnect"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.devices",
+          "positional": null,
+          "words": [
+           "socials",
+           "devices"
+          ]
+         }
+        },
+        "description": "List the devices enrolled with the Socials server",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_devices"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.pair",
+          "positional": null,
+          "words": [
+           "socials",
+           "pair"
+          ]
+         }
+        },
+        "description": "Make a 10-minute pairing code to set up another device, such as the iPhone",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {},
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_pair"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.revoke",
+          "positional": "device",
+          "words": [
+           "socials",
+           "revoke"
+          ]
+         }
+        },
+        "description": "Stop one enrolled device reading Socials (needs --confirm); revoking this Mac also clears it here",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "confirm": {
+           "type": "boolean"
+          },
+          "device": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "device"
+         ],
+         "type": "object"
+        },
+        "name": "socials_revoke"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.rename",
+          "positional": "device",
+          "words": [
+           "socials",
+           "rename"
+          ]
+         }
+        },
+        "description": "Give an enrolled device a new name, for example the model of an iPhone, which iOS reports only as iPhone",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "device": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          },
+          "name": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "device",
+          "name"
+         ],
+         "type": "object"
+        },
+        "name": "socials_rename"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.clear-local",
+          "positional": null,
+          "words": [
+           "socials",
+           "clear-local"
+          ]
+         }
+        },
+        "description": "Forget Socials on this Mac: its cache and device credential (needs --confirm)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "confirm": {
+           "type": "boolean"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_clear_local"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "socials.delete-all",
+          "positional": null,
+          "words": [
+           "socials",
+           "delete-all"
+          ]
+         }
+        },
+        "description": "Delete every platform's tokens and data on the Socials server; devices stay enrolled (needs --confirm)",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "confirm": {
+           "type": "boolean"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "name": "socials_delete_all"
+       },
+       {
+        "_meta": {
+         "creatoros": {
+          "action": "app.cancel",
+          "positional": null,
+          "words": [
+           "app",
+           "cancel"
+          ]
+         }
+        },
+        "description": "Cancel the running long operation, only if this request id started it",
+        "inputSchema": {
+         "additionalProperties": false,
+         "properties": {
+          "requestId": {
+           "maxLength": 4096,
+           "minLength": 1,
+           "type": "string"
+          }
+         },
+         "required": [
+          "requestId"
+         ],
+         "type": "object"
+        },
+        "name": "app_cancel"
+       }
+      ]
+     }
+    },
+    {
+     "id": {
+      "a": 1
+     },
+     "jsonrpc": "2.0",
+     "result": {}
+    }
+   ]
+  },
   "session": {
    "exit": 0,
    "replies": [
@@ -5490,6 +8156,12 @@
   "mcp:initialize_other": [],
   "mcp:invalid_rpc": [],
   "mcp:notification_only": [],
+  "mcp:odd_ids": [
+   {
+    "action": "status",
+    "params": {}
+   }
+  ],
   "mcp:session": [
    {
     "action": "project.set-stage",

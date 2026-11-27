@@ -14,7 +14,6 @@ Maturity: α.
 - MCP: modern tools have a title and `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`. Every tool that overwrites or discards existing state is destructive; only reads, creating something new, opening something, refreshing the Socials cache and getting a consent link are not. Socials tools are marked as using the network.
 - MCP: modern object results include `structuredContent` equal to the JSON text, which stays as before.
 - MCP: on the modern path a wrong argument of a known tool returns `isError` naming the field and how to recover, and nothing runs. An unknown tool, `arguments` that are null, an array or a scalar, and a request carrying only one of the two 2026-07-28 `_meta` keys are JSON-RPC -32602 and never reach the app; an absent `arguments` key means none. An unsupported version is -32022 with the supported list.
-- CLI: `--help` shows an `Effects:` line per command (read-only, changes state, overwrites or discards existing state, safe to repeat, calls the Socials server).
 - CLI: `mcp-manifest` adds an `annotations` map by tool name. Its `version` and `tools` are unchanged, so existing readers see the same tools.
 
 ### Changed

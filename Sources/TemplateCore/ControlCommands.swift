@@ -64,14 +64,14 @@ public struct ControlCommand {
     /// MCP behaviour hints, served only on the 2026-07-28 path (legacy tools/list is unchanged):
     /// r read-only; d overwrites or discards existing state (any change to a record, setting, folder, tag, icon, mapping or
     /// server data that is not purely additive); i repeating the same call changes nothing more; w reaches the network
-    /// (the Socials server). Only creating something new, opening something or reading is non-destructive. Folder work on a
+    /// (the Socials server). Only creating something new, opening a folder or document, or reading is non-destructive; project.open can relink, so it is destructive. Folder work on a
     /// network drive such as LucidLink is still file work on this Mac, so it is not w. Hints cover every option, so
     /// `--dry-run` does not make a tool read-only. A missing entry gets the cautious "dw".
     public static let hintFlags: [String: String] = [
         "status": "ri", "library.stats": "ri", "project.list": "ri", "project.status": "ri", "project.files": "ri",
         "stage.list": "ri", "field.list": "ri", "format.list": "ri", "template.list": "ri", "template.files": "ri",
         "library.duplicates": "ri", "location.list": "ri",
-        "project.open": "i", "project.reveal": "i", "project.open-file": "i", "project.open-premiere": "i",
+        "project.open": "di", "project.reveal": "i", "project.open-file": "i", "project.open-premiere": "i",
         "project.create": "", "project.register": "", "idea.add": "", "idea.create-workspace": "", "field.add": "",
         "template.import": "", "set.create": "", "compat.check": "",
         "project.refresh": "di", "project.rename": "d", "project.pin": "di", "project.unpin": "di", "project.set-stage": "di",
@@ -92,15 +92,6 @@ public struct ControlCommand {
         let hints = Self.hintFlags[action] ?? "dw"
         return ["title": title, "readOnlyHint": hints.contains("r"), "destructiveHint": hints.contains("d"),
                 "idempotentHint": hints.contains("i"), "openWorldHint": hints.contains("w")]
-    }
-    /// One help line saying what a command touches, from the same hints.
-    public var effects: String {
-        let hints = Self.hintFlags[action] ?? "dw"
-        var parts = [hints.contains("r") ? "read-only" : "changes state"]
-        if hints.contains("d") { parts.append("overwrites or discards existing state") }
-        if hints.contains("i") && !hints.contains("r") { parts.append("safe to repeat") }
-        if hints.contains("w") { parts.append("calls the Socials server") }
-        return parts.joined(separator: ", ")
     }
     public static func flag(_ key: String) -> String { key.reduce("") { $0 + ($1.isUppercase ? "-" + $1.lowercased() : String($1)) } }
 

@@ -27,7 +27,7 @@ func help() {
     for command in ControlCommand.all {
         let flags = command.strings.map { "--\(flag($0)) VALUE" } + command.integers.map { "--\(flag($0)) N" } + command.arrays.map { "--\(flag($0)) JSON_ARRAY" }
             + command.objects.map { "--\(flag($0)) JSON_OBJECT" } + command.booleans.map { "--\(flag($0))" }
-        print("\n\(command.words) \(command.positional.map { "<\($0 == "project" ? "ref" : $0)> " } ?? "")\(flags.joined(separator: " "))\n  \(command.description)\n  Example: \(command.example)\n  Effects: \(command.effects)")
+        print("\n\(command.words) \(command.positional.map { "<\($0 == "project" ? "ref" : $0)> " } ?? "")\(flags.joined(separator: " "))\n  \(command.description)\n  Example: \(command.example)")
     }
     print("\nmcp-manifest — print tools JSON from this command table\n  Example: creatoros mcp-manifest\nhelp — print this help\n  Example: creatoros help")
 }
