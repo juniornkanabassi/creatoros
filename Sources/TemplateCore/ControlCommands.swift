@@ -59,6 +59,48 @@ public struct ControlCommand {
             if objects.contains(key) { guard let map = value as? [String: Any], map.values.allSatisfy({ ($0 as? String).map { $0.utf8.count <= 4096 } ?? false }) else { throw AppFailure("\(key) must be an object with string values.") } }
         }
     }
+    /// Human title for MCP 2026-07-28 clients: the command words, capitalised ("Project set stage").
+    public var title: String { let text = words.replacingOccurrences(of: "-", with: " "); return text.prefix(1).uppercased() + text.dropFirst() }
+    /// MCP behaviour hints, served only on the 2026-07-28 path (legacy tools/list is unchanged):
+    /// r read-only; d may delete or discard something (a record, a file sent to the Bin, icons, cleared text, a mapping it
+    /// replaces, server data); i repeating the same call changes nothing more; w calls the Socials server over the network.
+    /// Hints describe the tool with every option, so `--dry-run` does not make a tool read-only. A missing entry is cautious.
+    public static let hintFlags: [String: String] = [
+        "status": "ri", "library.stats": "ri", "project.list": "ri", "project.status": "ri", "project.files": "ri",
+        "stage.list": "ri", "field.list": "ri", "format.list": "ri", "template.list": "ri", "template.files": "ri",
+        "library.duplicates": "ri", "location.list": "ri",
+        "project.open": "i", "project.refresh": "i", "project.reveal": "i", "project.open-file": "i", "project.open-premiere": "i",
+        "project.create": "", "project.rename": "", "project.pin": "i", "project.unpin": "i", "project.set-stage": "i",
+        "project.update": "di", "project.relocate": "i", "project.find-moved": "i", "project.icons-strip": "di",
+        "project.icons-restore": "i", "project.remove": "di", "project.workspace-detach": "i", "project.workspace-bin": "di",
+        "project.register": "", "project.add-files": "",
+        "idea.add": "", "idea.remove": "di", "idea.create-workspace": "", "idea.merge": "d",
+        "stage.set": "di", "stage.rename": "i", "stage.set-colour": "i", "stage.move-all": "i",
+        "settings.finder-tags": "i", "library.tag-folders": "i",
+        "field.add": "", "field.update": "i", "field.remove": "di",
+        "format.set-destination": "i", "format.set-icon": "di",
+        "template.import": "", "template.remove": "di",
+        "set.create": "", "set.rename": "i", "set.assign": "i", "set.unassign": "i", "set.remove": "di",
+        "library.find-missing": "i", "location.set": "i", "location.scan": "", "location.remove": "di", "compat.check": "",
+        "socials.status": "riw", "socials.summary": "riw", "socials.history": "riw", "socials.devices": "riw",
+        "socials.refresh": "iw", "socials.setup": "w", "socials.connect": "iw", "socials.disconnect": "diw", "socials.pair": "w",
+        "socials.revoke": "diw", "socials.rename": "iw", "socials.clear-local": "di", "socials.delete-all": "diw",
+        "app.cancel": "i"
+    ]
+    public var annotations: [String: Any] {
+        let hints = Self.hintFlags[action] ?? "dw"
+        return ["title": title, "readOnlyHint": hints.contains("r"), "destructiveHint": hints.contains("d"),
+                "idempotentHint": hints.contains("i"), "openWorldHint": hints.contains("w")]
+    }
+    /// One help line saying what a command touches, from the same hints.
+    public var effects: String {
+        let hints = Self.hintFlags[action] ?? "dw"
+        var parts = [hints.contains("r") ? "read-only" : "changes state"]
+        if hints.contains("d") { parts.append("may delete or discard data") }
+        if hints.contains("i") && !hints.contains("r") { parts.append("safe to repeat") }
+        if hints.contains("w") { parts.append("calls the Socials server") }
+        return parts.joined(separator: ", ")
+    }
     public static func flag(_ key: String) -> String { key.reduce("") { $0 + ($1.isUppercase ? "-" + $1.lowercased() : String($1)) } }
 
     public static let all: [ControlCommand] = [

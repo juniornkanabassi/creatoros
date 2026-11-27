@@ -1,0 +1,405 @@
+{
+ "app": "creatoros",
+ "version": "1.10.0",
+ "note": "Fixture for the shared Tools/agent_conformance.py. The CLI talks to <data>/control.sock with one {id, action, params} line and needs {id, ok, result|error} back; data root is {home}/tmp, so the fake listens at {home}/tmp/control.sock. Synthetic only. CreatorOS's shipped CLI JSON is the frozen result object or {error:{code,message}} (not the new {ok} envelope), so probes use contains instead of json/expect.",
+ "pass_env": [
+  "PATH"
+ ],
+ "env": {
+  "CREATOROS_DATA_DIRECTORY": "{home}/tmp",
+  "LANG": "en_GB.UTF-8"
+ },
+ "volatile_keys": [
+  "version"
+ ],
+ "timeout_s": 20,
+ "session_timeout_s": 90,
+ "fake": {
+  "kind": "unix",
+  "socket": "tmp/control.sock",
+  "key": "action",
+  "echo": [
+   "id"
+  ],
+  "routes": {
+   "status": {
+    "body": {
+     "ok": true,
+     "result": {
+      "running": true,
+      "pid": 4242,
+      "page": "projects"
+     }
+    }
+   },
+   "project.list": {
+    "body": {
+     "ok": true,
+     "result": {
+      "projects": [
+       {
+        "id": "F1",
+        "name": "001 — Short — Fixture",
+        "format": "Short",
+        "stage": "Editing"
+       }
+      ],
+      "total": 1
+     }
+    }
+   },
+   "socials.summary": {
+    "body": {
+     "ok": false,
+     "error": {
+      "code": "not_set_up",
+      "message": "Socials is not set up on this Mac."
+     }
+    }
+   },
+   "library.duplicates": {
+    "delay_ms": 33000,
+    "body": {
+     "ok": true,
+     "result": {
+      "groups": []
+     }
+    }
+   }
+  },
+  "default": {
+   "body": {
+    "ok": true,
+    "result": {
+     "done": true
+    }
+   }
+  }
+ },
+ "cli": {
+  "help": "help",
+  "version": "version",
+  "manifest": "manifest",
+  "offline_failure": [
+   "offline-list"
+  ],
+  "probes": [
+   {
+    "name": "help",
+    "argv": [
+     "--help"
+    ],
+    "offline": true,
+    "exit": 0,
+    "contains": [
+     "creatoros {version}",
+     "mcp-manifest"
+    ],
+    "compare": "exit"
+   },
+   {
+    "name": "version",
+    "argv": [
+     "--version"
+    ],
+    "offline": true,
+    "exit": 0,
+    "contains": [
+     "{version}"
+    ],
+    "compare": "exit"
+   },
+   {
+    "name": "version-json",
+    "argv": [
+     "--version",
+     "--json"
+    ],
+    "offline": true,
+    "exit": 0,
+    "contains": [
+     "{\"version\":\"1.10.0\"}"
+    ]
+   },
+   {
+    "name": "manifest",
+    "argv": [
+     "mcp-manifest"
+    ],
+    "offline": true,
+    "exit": 0
+   },
+   {
+    "name": "offline-list",
+    "argv": [
+     "project",
+     "list",
+     "--json"
+    ],
+    "offline": true,
+    "exit": 1,
+    "contains": [
+     "\"code\":\"no_app\""
+    ]
+   },
+   {
+    "name": "offline-status",
+    "argv": [
+     "status",
+     "--json"
+    ],
+    "offline": true,
+    "exit": 0,
+    "contains": [
+     "{\"running\":false}"
+    ]
+   },
+   {
+    "name": "status",
+    "argv": [
+     "status",
+     "--json"
+    ],
+    "exit": 0,
+    "contains": [
+     "\"pid\":4242",
+     "\"running\":true"
+    ]
+   },
+   {
+    "name": "unknown-flag",
+    "argv": [
+     "project",
+     "list",
+     "--bogus",
+     "--json"
+    ],
+    "exit": 2,
+    "contains": [
+     "\"code\":\"usage\""
+    ]
+   },
+   {
+    "name": "missing-ref",
+    "argv": [
+     "project",
+     "status",
+     "--json"
+    ],
+    "exit": 2,
+    "contains": [
+     "\"code\":\"usage\""
+    ]
+   },
+   {
+    "name": "backend-failure",
+    "argv": [
+     "socials",
+     "summary",
+     "--json"
+    ],
+    "exit": 1,
+    "contains": [
+     "\"code\":\"not_set_up\""
+    ]
+   },
+   {
+    "name": "literal-dashes",
+    "argv": [
+     "project",
+     "update",
+     "001",
+     "--format",
+     "Short",
+     "--notes=--starts with dashes; and spaces",
+     "--json"
+    ],
+    "exit": 0,
+    "backend_receives": "--starts with dashes; and spaces",
+    "contains": [
+     "\"done\":true"
+    ]
+   },
+   {
+    "name": "skill-post-game-create",
+    "argv": [
+     "project",
+     "create",
+     "--format",
+     "Long",
+     "--title",
+     "Home vs Away – Post-Game Reaction",
+     "--destination",
+     "/private/tmp/fixture-longs",
+     "--request-id",
+     "pgr-1",
+     "--json"
+    ],
+    "exit": 0,
+    "backend_receives": "Post-Game Reaction",
+    "contains": [
+     "\"done\":true"
+    ]
+   },
+   {
+    "name": "skill-short-plain-folders",
+    "argv": [
+     "project",
+     "create",
+     "--format",
+     "Short",
+     "--title",
+     "Fixture Short",
+     "--plain-folders",
+     "--json"
+    ],
+    "exit": 0,
+    "backend_receives": "\"plainFolders\":true",
+    "contains": [
+     "\"done\":true"
+    ]
+   },
+   {
+    "name": "skill-dry-run",
+    "argv": [
+     "project",
+     "create",
+     "--format",
+     "Short",
+     "--title",
+     "Fixture Short",
+     "--dry-run",
+     "--json"
+    ],
+    "exit": 0,
+    "backend_receives": "\"dryRun\":true",
+    "contains": [
+     "\"done\":true"
+    ]
+   },
+   {
+    "name": "skill-set-stage",
+    "argv": [
+     "project",
+     "set-stage",
+     "201",
+     "--format",
+     "Short",
+     "--stage",
+     "Published",
+     "--json"
+    ],
+    "exit": 0,
+    "backend_receives": "\"stage\":\"Published\"",
+    "contains": [
+     "\"done\":true"
+    ]
+   },
+   {
+    "name": "readme-list",
+    "argv": [
+     "project",
+     "list",
+     "--format",
+     "Short",
+     "--limit",
+     "10"
+    ],
+    "exit": 0,
+    "contains": [
+     "\"total\":1"
+    ]
+   },
+   {
+    "name": "timeout",
+    "argv": [
+     "library",
+     "duplicates",
+     "--json"
+    ],
+    "exit": 1,
+    "timeout_s": 45,
+    "contains": [
+     "\"code\":\"timeout\""
+    ]
+   }
+  ]
+ },
+ "mcp": {
+  "read": {
+   "name": "project_list",
+   "arguments": {
+    "limit": 5
+   }
+  },
+  "invalid": {
+   "name": "project_list",
+   "arguments": {
+    "limit": "ten"
+   }
+  },
+  "calls": [
+   {
+    "name": "project_update",
+    "arguments": {
+     "project": "001",
+     "format": "Short",
+     "notes": "--starts with dashes; and spaces"
+    },
+    "backend_receives": "--starts with dashes; and spaces"
+   },
+   {
+    "name": "stage_set",
+    "arguments": {
+     "board": "live",
+     "stages": [
+      "Soon, maybe",
+      "Done"
+     ],
+     "dryRun": false
+    },
+    "backend_receives": "\"dryRun\":false"
+   },
+   {
+    "name": "socials_summary",
+    "arguments": {}
+   }
+  ],
+  "hints": {
+   "status": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "project_list": {
+    "readOnlyHint": true
+   },
+   "project_pin": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "destructiveHint": false
+   },
+   "project_create": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "destructiveHint": false
+   },
+   "project_remove": {
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "project_workspace_bin": {
+    "destructiveHint": true
+   },
+   "socials_summary": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "socials_delete_all": {
+    "destructiveHint": true,
+    "openWorldHint": true
+   }
+  }
+ },
+ "public_cache": [],
+ "destructive": []
+}

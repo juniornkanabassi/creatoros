@@ -27,7 +27,7 @@ func help() {
     for command in ControlCommand.all {
         let flags = command.strings.map { "--\(flag($0)) VALUE" } + command.integers.map { "--\(flag($0)) N" } + command.arrays.map { "--\(flag($0)) JSON_ARRAY" }
             + command.objects.map { "--\(flag($0)) JSON_OBJECT" } + command.booleans.map { "--\(flag($0))" }
-        print("\n\(command.words) \(command.positional.map { "<\($0 == "project" ? "ref" : $0)> " } ?? "")\(flags.joined(separator: " "))\n  \(command.description)\n  Example: \(command.example)")
+        print("\n\(command.words) \(command.positional.map { "<\($0 == "project" ? "ref" : $0)> " } ?? "")\(flags.joined(separator: " "))\n  \(command.description)\n  Example: \(command.example)\n  Effects: \(command.effects)")
     }
     print("\nmcp-manifest — print tools JSON from this command table\n  Example: creatoros mcp-manifest\nhelp — print this help\n  Example: creatoros help")
 }
@@ -101,7 +101,9 @@ do {
     }
     if words == ["mcp-manifest"] {
         guard flags.isEmpty, !sawShow else { throw fail("usage", "mcp-manifest accepts only global output/data flags.") }
-        print(json(["version": version, "tools": commands.map(\.manifest)])); exit(0)
+        // `annotations` (title and MCP hints by tool name) feeds the 2026-07-28 path only; `tools` stays as shipped.
+        print(json(["version": version, "tools": commands.map(\.manifest),
+                    "annotations": Dictionary(uniqueKeysWithValues: commands.map { ($0.tool, $0.annotations) })])); exit(0)
     }
     let action = words.first == "status" ? "status" : words.prefix(2).joined(separator: ".")
     guard let command = commands.first(where: { $0.action == action }) else { throw fail("usage", "Unknown command. See --help.") }

@@ -2,11 +2,15 @@
 
 This is the technical reference for CreatorOS: building and checking it, how the source is laid out, what each feature does in detail, and the full command line and MCP reference. The public overview is in the [README](../README.md).
 
-Native SwiftUI/AppKit Mac app that creates correctly named project folders from reusable content templates and tracks them through the content pipeline. The source is CreatorOS 1.9.1. Since 1.5.0 there is a `creatoros` command and MCP tool for every GUI action (see AI control). Examples below use my own install folder, `/Applications/JuniorOS Apps/`. Builds do not install, tag or push.
+Native SwiftUI/AppKit Mac app that creates correctly named project folders from reusable content templates and tracks them through the content pipeline. The source is CreatorOS 1.10.0. Since 1.5.0 there is a `creatoros` command and MCP tool for every GUI action (see AI control). Examples below use my own install folder, `/Applications/JuniorOS Apps/`. Builds do not install, tag or push.
 
 CreatorOS's bundle identifier is `com.juniornkanabassi.CreatorOS`, chosen before its first public release. Builds before then used `local.projecttemplates.mac`; on its first production launch the renamed app copies that domain's preferences across once and leaves the old domain untouched. It keeps the `~/Library/Application Support/Project Templates/` data root, so templates, bookmarks and catalogue data continue without a copy or merge. The internal executable remains `ProjectTemplates`; that is not a user-facing product name. Explicit `--data-directory` launches and ContentTool remain isolated from the everyday library. A build carrying the old alpha identifier or α channel also selects isolation, never production data.
 
 Read `../00 Project State/ARCHITECTURE-ESSENTIALS.md` before changing code. The full design is `../00 Project State/ARCHITECTURE.md` and the product statement is `../00 Project State/PRD.md`.
+
+## 1.10.0 Agent interface standard (α)
+
+The MCP shim now also serves MCP 2026-07-28 statelessly, per request, beside the unchanged 2025-06-18 `initialize` session: `server/discover`, `tools/list` and `tools/call` with `io.modelcontextprotocol/protocolVersion` and `clientCapabilities` in `params._meta`. Modern tools carry a title and the four MCP behaviour hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`, from `ControlCommand.hintFlags`), object results carry `structuredContent` beside the same JSON text, and a bad field of a known tool is an `isError` result that names the field, without running the CLI. Legacy replies are unchanged, except that an `initialize` offering 2025-11-25 is now answered with 2025-11-25. `--help` gains an `Effects:` line per command and `mcp-manifest` an `annotations` map; its `tools` array is unchanged. Check it with `zsh Scripts/agent-conformance.sh`, which runs `Scripts/agent-conformance/check.py` (frozen 1.9.1 transcripts, skill invocations, timeouts) and the shared JuniorOS harness against a fake app on a disposable socket.
 
 ## 1.9.1 Projects from your other Macs
 
@@ -109,7 +113,7 @@ Sources/TemplateCore/     engine, no UI
   Naming.swift            fields, tokens, the shared substitution rule, validation
   FileEngine.swift        template reader, copy plan, copy engine, icon service
   ProjectRename.swift     reviewed exclusive rename and rollback
-  ControlCommands.swift   shared CLI/help/MCP action table (72 commands)
+  ControlCommands.swift   shared CLI/help/MCP action table (73 commands) and MCP hints
   Preview.swift           placeholder rendering that can never become a copy plan
   Catalogue.swift         project discovery, availability, retained export indexing
   Locations.swift         drive and cloud classification, per-format numbering
@@ -300,7 +304,7 @@ References: a project or idea is a UUID, its exact folder name or its number (`-
 
 The Unix socket is `<data root>/control.sock` (directory 0700, socket 0600, same-user peers only), with newline JSON requests `{"id":"1","action":"status","params":{}}` and `{"id":"1","ok":true,"result":{...}}` or `{"id":"1","ok":false,"error":{"code":"...","message":"..."}}`. Unknown params and requests over 65,536 bytes are refused. Only stale socket files are removed at launch. This is local control, with no authentication beyond OS ownership/peer identity and no remote listener. Error codes you may see include `busy`, `form_in_use`, `not_found`, `ambiguous_*`, `invalid_params`, `invalid_stage`, `location_hidden`, `not_allowed`, `workspace_review`, `confirmation_required`, `cancelled`, `store_unavailable`, `unavailable`, `tags_disabled` and `action_failed`.
 
-The bundled CLI is `Contents/MacOS/creatoros`, and `install.sh` links it into `~/.local/bin` only for the default install root, preserving non-symlink files. The MCP shim ships at `Contents/Resources/mcp/creatoros-mcp.mjs`, uses Node built-ins and the CLI's generated manifest (`creatoros mcp-manifest`), and implements protocol 2025-06-18 (`initialize`, `notifications/initialized`, `tools/list`, `tools/call`, `ping`). It routes each tool by the exact CLI words the manifest carries in `_meta.creatoros.words`, never by splitting the tool name, so tool names with `_` for both `.` and `-` (`project_set_stage`) are safe. Node must already be installed. Each app carries its own thin shim; accepted duplication avoids a shared runtime dependency. The shim starts one CLI process per call without waiting for the previous one, so two calls sent together can meet `busy`.
+The bundled CLI is `Contents/MacOS/creatoros`, and `install.sh` links it into `~/.local/bin` only for the default install root, preserving non-symlink files. The MCP shim ships at `Contents/Resources/mcp/creatoros-mcp.mjs`, uses Node built-ins and the CLI's generated manifest (`creatoros mcp-manifest`), and implements protocol 2025-06-18 (`initialize`, `notifications/initialized`, `tools/list`, `tools/call`, `ping`; an offer of 2025-11-25 is echoed) and, per request, 2026-07-28 (`server/discover`, `tools/list`, `tools/call`; `ttlMs` 0 and `cacheScope` private, no resources, prompts, skills or tasks). It routes each tool by the exact CLI words the manifest carries in `_meta.creatoros.words`, never by splitting the tool name, so tool names with `_` for both `.` and `-` (`project_set_stage`) are safe. Node must already be installed. Each app carries its own thin shim; accepted duplication avoids a shared runtime dependency. The shim starts one CLI process per call without waiting for the previous one, so two calls sent together can meet `busy`.
 
 ```sh
 claude mcp add creatoros -- node "/Applications/JuniorOS Apps/CreatorOS.app/Contents/Resources/mcp/creatoros-mcp.mjs"

@@ -1,0 +1,42 @@
+{
+  "app": "creatoros",
+  "note": "Synthetic only. The fake app (fake_app.py) answers the CLI's control socket under a disposable --data-directory; unlisted actions echo {action, params}.",
+  "cli": {
+    "help_argv": [["--help"], ["help"]],
+    "version_argv": [["--version"], ["--version", "--json"]],
+    "manifest_argv": ["mcp-manifest"],
+    "read_probe": {"argv": ["status", "--json"], "exit": 0},
+    "offline_probe": {"argv": ["project", "list", "--json"], "exit": 1, "error_code": "no_app"},
+    "offline_status": {"argv": ["status", "--json"], "exit": 0, "stdout": {"running": false}},
+    "invalid_input": [
+      {"argv": ["project", "list", "--bogus", "--json"], "exit": 2, "error_code": "usage"},
+      {"argv": ["project", "status", "--json"], "exit": 2, "error_code": "usage"},
+      {"argv": ["nonsense", "--json"], "exit": 2, "error_code": "usage"}
+    ],
+    "backend_failure": {"argv": ["socials", "summary", "--json"], "exit": 1, "error_code": "not_set_up"},
+    "timeout": {"argv": ["library", "duplicates", "--json"], "exit": 1, "error_code": "timeout", "seconds": 30}
+  },
+  "mcp": {
+    "env_cli": "MCP_CLI",
+    "read_probe": {"name": "status", "arguments": {}},
+    "invalid_input": {"name": "project_status", "arguments": {}},
+    "backend_failure": {"name": "socials_summary", "arguments": {}},
+    "literal_value": {"name": "project_update", "arguments": {"project": "001", "format": "Short", "notes": "--starts with dashes; and spaces"}}
+  },
+  "skills": [
+    {"source": ".agents/skills/post-game-reaction/SKILL.md", "argv": ["project", "create", "--format", "Long", "--title", "Home vs Away – Post-Game Reaction", "--destination", "/private/tmp/fixture-longs", "--request-id", "pgr-1", "--json"]},
+    {"source": ".agents/skills/short-commentary/references/pre-production.md", "argv": ["project", "create", "--format", "Short", "--title", "Fixture Short", "--plain-folders", "--json"]},
+    {"source": "CreatorOS MEMORY.md (dry-run before create)", "argv": ["project", "create", "--format", "Short", "--title", "Fixture Short", "--dry-run", "--json"]},
+    {"source": ".agents/skills/short-commentary/references/publishing.md", "argv": ["project", "set-stage", "201", "--format", "Short", "--stage", "Published", "--json"]},
+    {"source": "README.md", "argv": ["project", "list", "--format", "Short", "--limit", "10"]}
+  ],
+  "environment": ["HOME", "TMPDIR", "PATH", "CREATOROS_DATA_DIRECTORY", "MCP_CLI", "NO_COLOR", "LANG"],
+  "responses": {
+    "status": {"ok": true, "result": {"running": true, "pid": 4242, "version": "fixture", "page": "projects"}},
+    "project.list": {"ok": true, "result": {"projects": [{"id": "F1", "name": "001 — Short — Fixture", "format": "Short", "stage": "Editing"}], "total": 1}},
+    "socials.summary": {"ok": false, "error": {"code": "not_set_up", "message": "Socials is not set up on this Mac."}},
+    "library.duplicates": {"ok": true, "delay": 33, "result": {"groups": []}}
+  },
+  "skill_probes": "none (CreatorOS serves no MCP skill)",
+  "task_probes": "none (CreatorOS declares no tasks extension)"
+}
