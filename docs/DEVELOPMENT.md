@@ -10,7 +10,7 @@ Read `../00 Project State/ARCHITECTURE-ESSENTIALS.md` before changing code. The 
 
 ## 1.10.1 Final review fixes
 
-Modern MCP hints now say that `socials_clear_local` may reach the Socials server (it first tries to revoke this Mac there) and that `template_import` is destructive (with `--set` and `--format` it replaces that format's template in the set). The `socials clear-local` description says so too. The MCP shim treats a key such as `toString` as an unknown argument, and its instructions list `idea_create_workspace` among the jobs `app_cancel` can stop. The conformance app suite builds in `CREATOROS_BUILD` like the wrapper.
+Modern MCP hints now say that `socials_clear_local` may reach the Socials server (it first tries to revoke this Mac there) and that `template_import` (with `--set` and `--format` it replaces that format's template in the set) and `project_create` (with `--from-idea` it removes the idea record) are destructive. The `socials clear-local` description says so too. The MCP shim treats a key such as `toString` as an unknown argument, and its instructions list `idea_create_workspace` among the jobs `app_cancel` can stop. The conformance app suite builds in `CREATOROS_BUILD` like the wrapper.
 
 ## 1.10.0 Agent interface standard (α)
 

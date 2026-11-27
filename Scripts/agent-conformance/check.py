@@ -252,14 +252,14 @@ def modern(rig):
     record('M7', all(by[n]['annotations']['openWorldHint'] for n in handoffs), 'pitfall 3: hand-offs to Finder, a default app (HTML can load remote assets) or Premiere claim openWorldHint')
     record('M7', all(by[n]['annotations']['openWorldHint'] for n in by if n.startswith('socials_')) and not any(by[n]['annotations']['openWorldHint'] for n in by if not n.startswith('socials_') and n not in handoffs), 'only Socials tools and the three hand-offs claim openWorldHint')
     record('M7', all(by[n]['annotations']['destructiveHint'] for n in by if re.search(r'_(remove|delete_all|disconnect|revoke|bin|strip)$', n)), 'remove/delete/revoke/bin/strip tools are marked destructive')
-    additive = {'project_create', 'project_register', 'idea_add', 'idea_create_workspace', 'field_add', 'set_create', 'compat_check',
+    additive = {'project_register', 'idea_add', 'idea_create_workspace', 'field_add', 'set_create', 'compat_check',
                 'project_reveal', 'project_open_file', 'project_open_premiere', 'socials_refresh', 'socials_connect'}
     record('M7', all(by[n]['annotations']['destructiveHint'] for n in mutating - additive), 'pitfall 3: every writer that is not purely additive is destructive')
     wrong = sorted(n for n, t in by.items() if not t['annotations']['readOnlyHint'] and not t['annotations']['destructiveHint'] and n not in additive)
     record('M7', not wrong, 'pitfall 3: only creating, opening, refreshing a cache or getting a consent link is non-destructive (others: %s)' % wrong)
     record('M8', all(re.fullmatch(r'[a-z][a-z0-9_]{0,63}', n) for n in by) and all(len(t['description']) <= 1000 for t in tools), 'names are lowercase snake_case <= 64 and descriptions <= 1000 characters')
     record('M9', all(t['inputSchema'].get('additionalProperties') is False and set(t['inputSchema'].get('required', [])) <= set(t['inputSchema']['properties']) for t in tools), 'every inputSchema is closed and its required keys are declared')
-    record('M7', by['template_import']['annotations']['destructiveHint'] and by['socials_clear_local']['annotations']['openWorldHint'], 'final review: template_import (--set replaces a mapping) is destructive; socials_clear_local (revokes this Mac on the server) is open-world')
+    record('M7', by['template_import']['annotations']['destructiveHint'] and by['project_create']['annotations']['destructiveHint'] and by['socials_clear_local']['annotations']['openWorldHint'], 'final review: template_import (--set replaces a mapping) and project_create (--from-idea removes the idea record) are destructive; socials_clear_local (revokes this Mac on the server) is open-world')
     cancellable = sorted(n for n, t in by.items() if t['_meta']['creatoros']['action'] in cancellable_actions())
     listed = disc['instructions'].split(') can be stopped with app_cancel')[0].rsplit('(', 1)[-1].split(', ')
     record('M8', cancellable and sorted(listed) == cancellable, 'instructions name every slow requestId job app_cancel can stop: %s' % ', '.join(cancellable))

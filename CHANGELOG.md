@@ -11,7 +11,7 @@ Maturity: α. Final-review fixes. No tool names, commands, flags, JSON fields or
 ### Fixed
 
 - CLI and MCP: the `socials clear-local` description now says it first tries to revoke this Mac on the Socials server, which it always did. Legacy-visible: this one description changes in `--help`, `socials clear-local --help`, `mcp-manifest` and legacy `tools/list`, and the `--confirm` refusal message says the same. Both conformance baselines (`baseline.json`, `harness-baseline.json`) were updated for this one string only.
-- MCP: modern `socials_clear_local` is `openWorldHint: true` (it calls the Socials server), and modern `template_import` is `destructiveHint: true` (with `--set` and `--format` it replaces that format's template in the set). Legacy replies are unchanged.
+- MCP: modern `socials_clear_local` is `openWorldHint: true` (it calls the Socials server), modern `template_import` is `destructiveHint: true` (with `--set` and `--format` it replaces that format's template in the set), and so is modern `project_create` (with `--from-idea` it removes the idea record it starts from). Legacy replies are unchanged.
 - MCP: an argument named after an `Object.prototype` property, such as `toString`, is reported as an unknown argument instead of a garbled type error. The legacy reply is the same -32602 as before.
 - MCP: the modern server instructions list `idea_create_workspace` among the long jobs `app_cancel` can stop.
 - Conformance: the harness app suite (`harness-fixture.json`) builds in `CREATOROS_BUILD`, like `Scripts/agent-conformance.sh`, instead of always `/private/tmp/aistd-build/creatoros`; the wrapper exports it.

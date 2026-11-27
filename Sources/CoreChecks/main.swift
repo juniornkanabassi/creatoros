@@ -188,7 +188,7 @@ do {
     try check(ControlCommand.all.allSatisfy { !$0.mutates || !ControlCommand.hintFlags[$0.action]!.contains("r") }, "no command that takes the writer lock is marked read-only")
     try check(["project.reveal", "project.open-file", "project.open-premiere"].allSatisfy { ControlCommand.hintFlags[$0]!.contains("w") }, "hand-offs to Finder, a default app or Premiere are open-world")
     try check(ControlCommand.hintFlags.filter { $0.key.hasPrefix("socials.") }.allSatisfy { $0.value.contains("w") }, "every Socials command may reach the server (clear-local revokes this Mac there first), so is open-world")
-    try check(ControlCommand.hintFlags["template.import"]!.contains("d"), "template import with --set and --format replaces a set's mapping, so is destructive")
+    try check(["template.import", "project.create"].allSatisfy { ControlCommand.hintFlags[$0]!.contains("d") }, "template import (--set and --format replace a mapping) and project create (--from-idea removes the idea record) are destructive")
     let args = ProcessInfo.processInfo.arguments
     if let index = args.firstIndex(of: "--master"), args.indices.contains(index + 1) {
         let master = URL(fileURLWithPath: args[index + 1]).resolvingSymlinksInPath()

@@ -389,7 +389,7 @@
    "project_create": {
     "readOnlyHint": false,
     "idempotentHint": false,
-    "destructiveHint": false
+    "destructiveHint": true
    },
    "project_remove": {
     "readOnlyHint": false,

@@ -73,7 +73,7 @@ public struct ControlCommand {
         "stage.list": "ri", "field.list": "ri", "format.list": "ri", "template.list": "ri", "template.files": "ri",
         "library.duplicates": "ri", "location.list": "ri",
         "project.open": "di", "project.reveal": "iw", "project.open-file": "iw", "project.open-premiere": "iw",
-        "project.create": "", "project.register": "", "idea.add": "", "idea.create-workspace": "", "field.add": "",
+        "project.create": "d", "project.register": "", "idea.add": "", "idea.create-workspace": "", "field.add": "",
         "set.create": "", "compat.check": "", "template.import": "d",
         "project.refresh": "di", "project.rename": "d", "project.pin": "di", "project.unpin": "di", "project.set-stage": "di",
         "project.update": "di", "project.relocate": "di", "project.find-moved": "di", "project.icons-strip": "di",
