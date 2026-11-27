@@ -365,7 +365,12 @@
    {
     "name": "socials_summary",
     "arguments": {},
-    "outcome": "error"
+    "outcome": "error",
+    "expect": {
+     "error": {
+      "code": "not_set_up"
+     }
+    }
    }
   ],
   "hints": {
@@ -401,8 +406,48 @@
     "destructiveHint": true,
     "openWorldHint": true
    }
+  },
+  "descriptions": {
+   "project_remove": [
+    "never touched"
+   ],
+   "socials_delete_all": [
+    "--confirm"
+   ],
+   "project_workspace_bin": [
+    "--confirm"
+   ]
   }
  },
  "public_cache": [],
- "destructive": []
+ "destructive": [],
+ "app_suite": {
+  "commands": [
+   {
+    "name": "core-checks",
+    "cwd": "../..",
+    "timeout_s": 1800,
+    "argv": [
+     "lockf",
+     "-k",
+     "/private/tmp/aistd-xcode.lock",
+     "swift",
+     "run",
+     "--scratch-path",
+     "/private/tmp/aistd-build/creatoros",
+     "CoreChecks"
+    ]
+   },
+   {
+    "name": "agent-interface-check",
+    "cwd": "../..",
+    "timeout_s": 900,
+    "argv": [
+     "zsh",
+     "-c",
+     "lockf -k /private/tmp/aistd-xcode.lock swift build --product creatoros --scratch-path /private/tmp/aistd-build/creatoros && python3 -I Scripts/agent-conformance/check.py --cli /private/tmp/aistd-build/creatoros/debug/creatoros --plist Resources/Info.plist --mcp mcp/creatoros-mcp.mjs --baseline Scripts/agent-conformance/baseline.json"
+    ]
+   }
+  ]
+ }
 }
