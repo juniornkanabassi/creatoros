@@ -74,7 +74,7 @@ public struct ControlCommand {
         "library.duplicates": "ri", "location.list": "ri",
         "project.open": "di", "project.reveal": "iw", "project.open-file": "iw", "project.open-premiere": "iw",
         "project.create": "", "project.register": "", "idea.add": "", "idea.create-workspace": "", "field.add": "",
-        "template.import": "", "set.create": "", "compat.check": "",
+        "set.create": "", "compat.check": "", "template.import": "d",
         "project.refresh": "di", "project.rename": "d", "project.pin": "di", "project.unpin": "di", "project.set-stage": "di",
         "project.update": "di", "project.relocate": "di", "project.find-moved": "di", "project.icons-strip": "di",
         "project.icons-restore": "di", "project.remove": "di", "project.workspace-detach": "di", "project.workspace-bin": "di",
@@ -86,7 +86,7 @@ public struct ControlCommand {
         "library.find-missing": "di", "location.set": "di", "location.scan": "d", "location.remove": "di",
         "socials.status": "riw", "socials.summary": "riw", "socials.history": "riw", "socials.devices": "riw",
         "socials.refresh": "iw", "socials.connect": "iw", "socials.setup": "dw", "socials.pair": "dw", "socials.rename": "diw",
-        "socials.disconnect": "diw", "socials.revoke": "diw", "socials.delete-all": "diw", "socials.clear-local": "di",
+        "socials.disconnect": "diw", "socials.revoke": "diw", "socials.delete-all": "diw", "socials.clear-local": "diw",
         "app.cancel": "di"
     ]
     public var annotations: [String: Any] {
@@ -169,7 +169,7 @@ public struct ControlCommand {
         .init(action: "socials.pair", description: "Make a 10-minute pairing code to set up another device, such as the iPhone", example: "creatoros socials pair"),
         .init(action: "socials.revoke", description: "Stop one enrolled device reading Socials (needs --confirm); revoking this Mac also clears it here", example: "creatoros socials revoke --device ID --confirm", strings: ["device"], booleans: ["confirm"], required: ["device"], positional: "device"),
         .init(action: "socials.rename", description: "Give an enrolled device a new name, for example the model of an iPhone, which iOS reports only as iPhone", example: "creatoros socials rename --device ID --name \"Junior's iPhone 18 Pro Max\"", strings: ["device", "name"], required: ["device", "name"], positional: "device"),
-        .init(action: "socials.clear-local", description: "Forget Socials on this Mac: its cache and device credential (needs --confirm)", example: "creatoros socials clear-local --confirm", booleans: ["confirm"]),
+        .init(action: "socials.clear-local", description: "Forget Socials on this Mac: its cache and device credential, after first trying to revoke this Mac on the Socials server (needs --confirm)", example: "creatoros socials clear-local --confirm", booleans: ["confirm"]),
         .init(action: "socials.delete-all", description: "Delete every platform's tokens and data on the Socials server; devices stay enrolled (needs --confirm)", example: "creatoros socials delete-all --confirm", booleans: ["confirm"]),
         .init(action: "app.cancel", description: "Cancel the running long operation, only if this request id started it", example: "creatoros app cancel --request-id create-1", strings: ["requestId"], required: ["requestId"])
     ]

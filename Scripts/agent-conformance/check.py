@@ -250,15 +250,19 @@ def modern(rig):
     record('M7', not any(by[n]['annotations']['readOnlyHint'] for n in mutating), 'no tool that takes the writer lock claims readOnlyHint')
     handoffs = {'project_reveal', 'project_open_file', 'project_open_premiere'}
     record('M7', all(by[n]['annotations']['openWorldHint'] for n in handoffs), 'pitfall 3: hand-offs to Finder, a default app (HTML can load remote assets) or Premiere claim openWorldHint')
-    record('M7', all(by[n]['annotations']['openWorldHint'] for n in by if n.startswith('socials_') and n != 'socials_clear_local') and not any(by[n]['annotations']['openWorldHint'] for n in by if not n.startswith('socials_') and n not in handoffs), 'only Socials tools and the three hand-offs claim openWorldHint')
+    record('M7', all(by[n]['annotations']['openWorldHint'] for n in by if n.startswith('socials_')) and not any(by[n]['annotations']['openWorldHint'] for n in by if not n.startswith('socials_') and n not in handoffs), 'only Socials tools and the three hand-offs claim openWorldHint')
     record('M7', all(by[n]['annotations']['destructiveHint'] for n in by if re.search(r'_(remove|delete_all|disconnect|revoke|bin|strip)$', n)), 'remove/delete/revoke/bin/strip tools are marked destructive')
-    additive = {'project_create', 'project_register', 'idea_add', 'idea_create_workspace', 'field_add', 'template_import', 'set_create', 'compat_check',
+    additive = {'project_create', 'project_register', 'idea_add', 'idea_create_workspace', 'field_add', 'set_create', 'compat_check',
                 'project_reveal', 'project_open_file', 'project_open_premiere', 'socials_refresh', 'socials_connect'}
     record('M7', all(by[n]['annotations']['destructiveHint'] for n in mutating - additive), 'pitfall 3: every writer that is not purely additive is destructive')
     wrong = sorted(n for n, t in by.items() if not t['annotations']['readOnlyHint'] and not t['annotations']['destructiveHint'] and n not in additive)
     record('M7', not wrong, 'pitfall 3: only creating, opening, refreshing a cache or getting a consent link is non-destructive (others: %s)' % wrong)
     record('M8', all(re.fullmatch(r'[a-z][a-z0-9_]{0,63}', n) for n in by) and all(len(t['description']) <= 1000 for t in tools), 'names are lowercase snake_case <= 64 and descriptions <= 1000 characters')
     record('M9', all(t['inputSchema'].get('additionalProperties') is False and set(t['inputSchema'].get('required', [])) <= set(t['inputSchema']['properties']) for t in tools), 'every inputSchema is closed and its required keys are declared')
+    record('M7', by['template_import']['annotations']['destructiveHint'] and by['socials_clear_local']['annotations']['openWorldHint'], 'final review: template_import (--set replaces a mapping) is destructive; socials_clear_local (revokes this Mac on the server) is open-world')
+    cancellable = sorted(n for n, t in by.items() if t['_meta']['creatoros']['action'] in cancellable_actions())
+    listed = disc['instructions'].split(') can be stopped with app_cancel')[0].rsplit('(', 1)[-1].split(', ')
+    record('M8', cancellable and sorted(listed) == cancellable, 'instructions name every slow requestId job app_cancel can stop: %s' % ', '.join(cancellable))
     not_run('M9', 'outputSchema: not declared; CLI result objects vary by command and are not described faithfully yet')
 
     # M6: failures, each separately, and the app must see nothing invalid.
@@ -275,6 +279,7 @@ def modern(rig):
         req(9, 'tools/call', {'name': 'status', 'arguments': None}),
         req(10, 'tools/call', {'name': 'project_status', 'arguments': None}),
         req(11, 'tools/call', {'name': 'status', 'arguments': 0}),
+        req(12, 'tools/call', {'name': 'status', 'arguments': {'toString': 'x'}}),
     ])
     d = s['by_id']
     record('M6', d['1'].get('error', {}).get('code') == -32602 and d['2'].get('error', {}).get('code') == -32602 and d['8'].get('error', {}).get('code') == -32602, 'unknown tool and non-object arguments give -32602')
@@ -284,6 +289,8 @@ def modern(rig):
     record('M6', d['6'].get('result', {}).get('isError') is True, 'a schema-valid call the CLI refuses (scan needs path or location) is isError before reaching the app')
     f = d['7'].get('result', {})
     record('M6', f.get('isError') is True and 'not_set_up' in f['content'][0]['text'] and f.get('resultType') == 'complete', 'backend failure is isError with the app\'s error code and message')
+    p = d['12'].get('result', {})
+    record('M6', p.get('isError') is True and 'unknown argument "toString"' in p['content'][0]['text'], 'an Object.prototype name is an unknown argument, not a garbled type error')
     sent = rig.requests()
     record('M6', sent == [{'action': 'socials.summary', 'params': {}}], 'the app received only the one valid call (%d requests)' % len(sent))
 
@@ -310,6 +317,12 @@ def modern(rig):
     s = rig.mcp_session([req(1, 'tools/call', {'name': 'project_list', 'arguments': {}})])
     r = s['by_id']['1'].get('result', {})
     record('T1', r.get('isError') is True and 'no_app' in r['content'][0]['text'] and s['seconds'] < 15, 'MCP with no app answers isError no_app in %.1fs without launching anything' % s['seconds'])
+
+
+def fixture_paths():
+    """T3: the harness app suite builds where the wrapper does (CREATOROS_BUILD), never only at a fixed path."""
+    suite = json.load(open(HERE / 'harness-fixture.json'))['app_suite']['commands']
+    record('T3', all('${CREATOROS_BUILD:-' in ' '.join(c['argv']) and ' '.join(c['argv']).count('/private/tmp/aistd-build/creatoros') == ' '.join(c['argv']).count('${CREATOROS_BUILD:-/private/tmp/aistd-build/creatoros}') for c in suite), 'harness app-suite commands honour CREATOROS_BUILD')
 
 
 def offline(rig):
@@ -354,6 +367,7 @@ def main():
             print('baseline written', a.capture_baseline)
             return 0
         offline(rig)
+        fixture_paths()
         MUTATES.update(mutating_actions())
         base = json.load(open(a.baseline))
         compare(rig, base, capture(rig))
@@ -395,6 +409,12 @@ def mutating_actions():
     """The catalogue's writer-lock flag is not in the manifest, so read it from the command table source."""
     source = (HERE.parent.parent / 'Sources/TemplateCore/ControlCommands.swift').read_text()
     return {m.group(1) for m in re.finditer(r'\.init\(action: "([^"]+)"[^\n]*mutates: true', source)}
+
+
+def cancellable_actions():
+    """Slow commands that take a requestId: app_cancel can stop them, so the server instructions must name them."""
+    source = (HERE.parent.parent / 'Sources/TemplateCore/ControlCommands.swift').read_text()
+    return {m.group(1) for m in re.finditer(r'\.init\(action: "([^"]+)"[^\n]*strings: \[[^\]]*"requestId"[^\n]*slow: true', source)}
 
 
 if __name__ == '__main__':

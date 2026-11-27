@@ -18,7 +18,7 @@ try { const parsed = JSON.parse(manifest.stdout); tools = parsed.tools; hints = 
 catch (error) { console.error(error.message); process.exit(1); }
 const MODERN = '2026-07-28', META = 'io.modelcontextprotocol/';
 const serverInfo = { name, version: appVersion };
-const instructions = 'CreatorOS keeps a creator\'s video projects (Long, Short, Podcast, Livestream) and their pipeline stages. Every tool runs the creatoros command of the same name against the running app, which starts invisibly if closed. Name a project by number, exact folder name or id, adding format when a number is ambiguous. Use dryRun first on create, rename, remove and moves, and pass a requestId on creates so a retry returns the first result instead of acting twice. Tools marked destructive can delete or discard data; socials_disconnect, socials_revoke, socials_clear_local, socials_delete_all and project_workspace_bin also need confirm: true, which only the person may decide. busy or form_in_use means another writer holds the app: wait and retry. A long job started with a requestId (project_create, project_rename, project_register, template_import, compat_check) can be stopped with app_cancel and that requestId. Socials tools call the CreatorOS server. project_reveal, project_open_file and project_open_premiere hand the item to Finder, its default app or Premiere, which may load remote content, so they are marked open-world too. Starting the app headless makes no network calls.';
+const instructions = 'CreatorOS keeps a creator\'s video projects (Long, Short, Podcast, Livestream) and their pipeline stages. Every tool runs the creatoros command of the same name against the running app, which starts invisibly if closed. Name a project by number, exact folder name or id, adding format when a number is ambiguous. Use dryRun first on create, rename, remove and moves, and pass a requestId on creates so a retry returns the first result instead of acting twice. Tools marked destructive can delete or discard data; socials_disconnect, socials_revoke, socials_clear_local, socials_delete_all and project_workspace_bin also need confirm: true, which only the person may decide. busy or form_in_use means another writer holds the app: wait and retry. A long job started with a requestId (project_create, project_rename, project_register, idea_create_workspace, template_import, compat_check) can be stopped with app_cancel and that requestId. Socials tools call the CreatorOS server; socials_clear_local first tries to revoke this Mac there. project_reveal, project_open_file and project_open_premiere hand the item to Finder, its default app or Premiere, which may load remote content, so they are marked open-world too. Starting the app headless makes no network calls.';
 // Modern tools: the shipped objects plus title and the four behaviour hints from the same command table.
 const modernTools = tools.map(tool => {
   const { title, ...annotations } = hints[tool.name] || {};
@@ -38,10 +38,11 @@ function fits(prop, value) {
 function problem(tool, args) {
   if (!args || typeof args !== 'object' || Array.isArray(args)) return 'arguments must be a JSON object';
   const schema = tool.inputSchema;
-  const missing = (schema.required || []).find(key => !(key in args));
+  const missing = (schema.required || []).find(key => !Object.hasOwn(args, key));
   if (missing !== undefined) return `missing required argument "${missing}"`;
   for (const [key, value] of Object.entries(args)) {
-    const prop = schema.properties[key];
+    // Own keys only: "toString" must be an unknown argument, not Object.prototype.toString.
+    const prop = Object.hasOwn(schema.properties, key) ? schema.properties[key] : undefined;
     if (!prop) return `unknown argument "${key}"`;
     if (!fits(prop, value)) return `argument "${key}" must be ${prop.type === 'integer' ? `an integer from ${prop.minimum ?? 0}${prop.maximum !== undefined ? ' to ' + prop.maximum : ''}` : prop.type === 'array' ? 'an array of non-empty strings' : prop.type === 'object' ? 'an object of string values' : 'a valid ' + prop.type}`;
   }

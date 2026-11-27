@@ -2,11 +2,15 @@
 
 This is the technical reference for CreatorOS: building and checking it, how the source is laid out, what each feature does in detail, and the full command line and MCP reference. The public overview is in the [README](../README.md).
 
-Native SwiftUI/AppKit Mac app that creates correctly named project folders from reusable content templates and tracks them through the content pipeline. The source is CreatorOS 1.10.0. Since 1.5.0 there is a `creatoros` command and MCP tool for every GUI action (see AI control). Examples below use my own install folder, `/Applications/JuniorOS Apps/`. Builds do not install, tag or push.
+Native SwiftUI/AppKit Mac app that creates correctly named project folders from reusable content templates and tracks them through the content pipeline. The source is CreatorOS 1.10.1. Since 1.5.0 there is a `creatoros` command and MCP tool for every GUI action (see AI control). Examples below use my own install folder, `/Applications/JuniorOS Apps/`. Builds do not install, tag or push.
 
 CreatorOS's bundle identifier is `com.juniornkanabassi.CreatorOS`, chosen before its first public release. Builds before then used `local.projecttemplates.mac`; on its first production launch the renamed app copies that domain's preferences across once and leaves the old domain untouched. It keeps the `~/Library/Application Support/Project Templates/` data root, so templates, bookmarks and catalogue data continue without a copy or merge. The internal executable remains `ProjectTemplates`; that is not a user-facing product name. Explicit `--data-directory` launches and ContentTool remain isolated from the everyday library. A build carrying the old alpha identifier or α channel also selects isolation, never production data.
 
 Read `../00 Project State/ARCHITECTURE-ESSENTIALS.md` before changing code. The full design is `../00 Project State/ARCHITECTURE.md` and the product statement is `../00 Project State/PRD.md`.
+
+## 1.10.1 Final review fixes
+
+Modern MCP hints now say that `socials_clear_local` may reach the Socials server (it first tries to revoke this Mac there) and that `template_import` is destructive (with `--set` and `--format` it replaces that format's template in the set). The `socials clear-local` description says so too. The MCP shim treats a key such as `toString` as an unknown argument, and its instructions list `idea_create_workspace` among the jobs `app_cancel` can stop. The conformance app suite builds in `CREATOROS_BUILD` like the wrapper.
 
 ## 1.10.0 Agent interface standard (α)
 

@@ -12,7 +12,8 @@ cd "${0:A:h}/.."
 development="${AGENT_DEVELOPMENT_ROOT:-${DEVELOPMENT_ROOT:-$HOME/JuniorOS/02 Projects/Development}}"
 reports="${AGENT_REPORT_DIR:-/private/tmp/aistd-build}"
 py="${AGENT_CONFORMANCE_PYTHON:-python3}"
-build="${CREATOROS_BUILD:-/private/tmp/aistd-build/creatoros}"
+export CREATOROS_BUILD="${CREATOROS_BUILD:-/private/tmp/aistd-build/creatoros}"  # the app suite (harness-fixture.json) builds here too
+build="$CREATOROS_BUILD"
 mkdir -p "$reports"
 cli="${1:-}"
 if [[ -z $cli ]]; then

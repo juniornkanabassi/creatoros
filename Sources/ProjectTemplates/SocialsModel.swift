@@ -391,7 +391,7 @@ extension AppModel {
                 try await s.rename(id, to: name)
                 return ["renamed": id, "name": name]
             case "socials.clear-local":
-                try confirmed("This forgets Socials on this Mac (cache and device credential).")
+                try confirmed("This forgets Socials on this Mac (cache and device credential), after first trying to revoke this Mac on the server.")
                 await s.clearLocal()
                 return s.controlState()
             case "socials.delete-all":
