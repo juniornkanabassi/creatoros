@@ -346,7 +346,8 @@
      "format": "Short",
      "notes": "--starts with dashes; and spaces"
     },
-    "backend_receives": "--starts with dashes; and spaces"
+    "backend_receives": "--starts with dashes; and spaces",
+    "outcome": "success"
    },
    {
     "name": "stage_set",
@@ -358,11 +359,13 @@
      ],
      "dryRun": false
     },
-    "backend_receives": "\"dryRun\":false"
+    "backend_receives": "\"dryRun\":false",
+    "outcome": "success"
    },
    {
     "name": "socials_summary",
-    "arguments": {}
+    "arguments": {},
+    "outcome": "error"
    }
   ],
   "hints": {
