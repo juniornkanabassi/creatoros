@@ -62,30 +62,31 @@ public struct ControlCommand {
     /// Human title for MCP 2026-07-28 clients: the command words, capitalised ("Project set stage").
     public var title: String { let text = words.replacingOccurrences(of: "-", with: " "); return text.prefix(1).uppercased() + text.dropFirst() }
     /// MCP behaviour hints, served only on the 2026-07-28 path (legacy tools/list is unchanged):
-    /// r read-only; d may delete or discard something (a record, a file sent to the Bin, icons, cleared text, a mapping it
-    /// replaces, server data); i repeating the same call changes nothing more; w calls the Socials server over the network.
-    /// Hints describe the tool with every option, so `--dry-run` does not make a tool read-only. A missing entry is cautious.
+    /// r read-only; d overwrites or discards existing state (any change to a record, setting, folder, tag, icon, mapping or
+    /// server data that is not purely additive); i repeating the same call changes nothing more; w reaches the network
+    /// (the Socials server). Only creating something new, opening something or reading is non-destructive. Folder work on a
+    /// network drive such as LucidLink is still file work on this Mac, so it is not w. Hints cover every option, so
+    /// `--dry-run` does not make a tool read-only. A missing entry gets the cautious "dw".
     public static let hintFlags: [String: String] = [
         "status": "ri", "library.stats": "ri", "project.list": "ri", "project.status": "ri", "project.files": "ri",
         "stage.list": "ri", "field.list": "ri", "format.list": "ri", "template.list": "ri", "template.files": "ri",
         "library.duplicates": "ri", "location.list": "ri",
-        "project.open": "i", "project.refresh": "i", "project.reveal": "i", "project.open-file": "i", "project.open-premiere": "i",
-        "project.create": "", "project.rename": "", "project.pin": "i", "project.unpin": "i", "project.set-stage": "i",
-        "project.update": "di", "project.relocate": "i", "project.find-moved": "i", "project.icons-strip": "di",
-        "project.icons-restore": "i", "project.remove": "di", "project.workspace-detach": "i", "project.workspace-bin": "di",
-        "project.register": "", "project.add-files": "",
-        "idea.add": "", "idea.remove": "di", "idea.create-workspace": "", "idea.merge": "d",
-        "stage.set": "di", "stage.rename": "i", "stage.set-colour": "i", "stage.move-all": "i",
-        "settings.finder-tags": "i", "library.tag-folders": "i",
-        "field.add": "", "field.update": "i", "field.remove": "di",
-        "format.set-destination": "i", "format.set-icon": "di",
-        "template.import": "", "template.remove": "di",
-        "set.create": "", "set.rename": "i", "set.assign": "i", "set.unassign": "i", "set.remove": "di",
-        "library.find-missing": "i", "location.set": "i", "location.scan": "", "location.remove": "di", "compat.check": "",
+        "project.open": "i", "project.reveal": "i", "project.open-file": "i", "project.open-premiere": "i",
+        "project.create": "", "project.register": "", "idea.add": "", "idea.create-workspace": "", "field.add": "",
+        "template.import": "", "set.create": "", "compat.check": "",
+        "project.refresh": "di", "project.rename": "d", "project.pin": "di", "project.unpin": "di", "project.set-stage": "di",
+        "project.update": "di", "project.relocate": "di", "project.find-moved": "di", "project.icons-strip": "di",
+        "project.icons-restore": "di", "project.remove": "di", "project.workspace-detach": "di", "project.workspace-bin": "di",
+        "project.add-files": "d", "idea.remove": "di", "idea.merge": "d",
+        "stage.set": "di", "stage.rename": "di", "stage.set-colour": "di", "stage.move-all": "di",
+        "settings.finder-tags": "di", "library.tag-folders": "di",
+        "field.update": "di", "field.remove": "di", "format.set-destination": "di", "format.set-icon": "di", "template.remove": "di",
+        "set.rename": "di", "set.assign": "di", "set.unassign": "di", "set.remove": "di",
+        "library.find-missing": "di", "location.set": "di", "location.scan": "d", "location.remove": "di",
         "socials.status": "riw", "socials.summary": "riw", "socials.history": "riw", "socials.devices": "riw",
-        "socials.refresh": "iw", "socials.setup": "w", "socials.connect": "iw", "socials.disconnect": "diw", "socials.pair": "w",
-        "socials.revoke": "diw", "socials.rename": "iw", "socials.clear-local": "di", "socials.delete-all": "diw",
-        "app.cancel": "i"
+        "socials.refresh": "iw", "socials.connect": "iw", "socials.setup": "dw", "socials.pair": "dw", "socials.rename": "diw",
+        "socials.disconnect": "diw", "socials.revoke": "diw", "socials.delete-all": "diw", "socials.clear-local": "di",
+        "app.cancel": "di"
     ]
     public var annotations: [String: Any] {
         let hints = Self.hintFlags[action] ?? "dw"
@@ -96,7 +97,7 @@ public struct ControlCommand {
     public var effects: String {
         let hints = Self.hintFlags[action] ?? "dw"
         var parts = [hints.contains("r") ? "read-only" : "changes state"]
-        if hints.contains("d") { parts.append("may delete or discard data") }
+        if hints.contains("d") { parts.append("overwrites or discards existing state") }
         if hints.contains("i") && !hints.contains("r") { parts.append("safe to repeat") }
         if hints.contains("w") { parts.append("calls the Socials server") }
         return parts.joined(separator: ", ")

@@ -62,8 +62,12 @@ function run(tool, args, done) {
 const routed = tool => Array.isArray(tool?._meta?.creatoros?.words) && tool._meta.creatoros.words.length > 0;
 const textOf = (failure, stdout, stderr) => stdout.trim() || stderr.trim() || failure?.message || '{}';
 
+const metaOf = req => (req.params && typeof req.params === 'object' && req.params._meta && typeof req.params._meta === 'object' && !Array.isArray(req.params._meta)) ? req.params._meta : {};
+// Either 2026-07-28 key makes a request modern, so a half-modern request is refused instead of running on the legacy path.
+const isModern = req => req.method === 'server/discover' || Object.hasOwn(metaOf(req), META + 'protocolVersion') || Object.hasOwn(metaOf(req), META + 'clientCapabilities');
+
 function modern(req) {
-  const meta = req.params?._meta || {};
+  const meta = metaOf(req);
   const fail = (code, message, data) => error(req.id, code, message, data);
   const reply = value => send({ jsonrpc: '2.0', id: req.id, result: { ...value, resultType: 'complete', _meta: { [META + 'serverInfo']: serverInfo } } });
   const version = meta[META + 'protocolVersion'];
@@ -79,7 +83,8 @@ function modern(req) {
     case 'tools/call': {
       const tool = tools.find(t => t.name === req.params?.name);
       if (!tool) return fail(-32602, `Unknown tool: ${req.params?.name}. Call tools/list for the available tools.`);
-      const args = req.params?.arguments ?? {};
+      // Only an absent key means no arguments; null, arrays and scalars are refused.
+      const args = Object.hasOwn(req.params, 'arguments') ? req.params.arguments : {};
       if (!args || typeof args !== 'object' || Array.isArray(args)) return fail(-32602, 'Tool arguments must be a JSON object.');
       if (!routed(tool)) return reply({ content: [{ type: 'text', text: `${tool.name} has no CLI routing in this build.` }], isError: true });
       const wrong = problem(tool, args);
@@ -100,7 +105,7 @@ createInterface({ input: process.stdin, crlfDelay: Infinity }).on('line', line =
   try { req = JSON.parse(line); } catch { error(null, -32700, 'Invalid JSON'); return; }
   if (!req || typeof req !== 'object' || Array.isArray(req) || req.jsonrpc !== '2.0' || typeof req.method !== 'string') { error(req?.id ?? null, -32600, 'Invalid JSON-RPC request'); return; }
   if (!('id' in req)) return; // notifications have no response
-  if (req.method === 'server/discover' || req.params?._meta?.[META + 'protocolVersion'] !== undefined) return modern(req);
+  if (isModern(req)) return modern(req);
   const result = value => send({ jsonrpc: '2.0', id: req.id, result: value });
   switch (req.method) {
     // 2025-11-25 is echoed; any other offer keeps the 2025-06-18 answer this server has always given.

@@ -376,7 +376,7 @@
    "project_pin": {
     "readOnlyHint": false,
     "idempotentHint": true,
-    "destructiveHint": false
+    "destructiveHint": true
    },
    "project_create": {
     "readOnlyHint": false,

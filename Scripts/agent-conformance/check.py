@@ -200,9 +200,11 @@ def modern(rig):
     info = lambda r: r.get('result', {}).get('_meta', {}).get(META + 'serverInfo')
     rig.start()
     # A tools/call with no discovery and no initialize: stateless per request.
-    s = rig.mcp_session([req(1, 'tools/call', {'name': 'status', 'arguments': {}})])
+    s = rig.mcp_session([req(1, 'tools/call', {'name': 'status', 'arguments': {}}), req(2, 'tools/call', {'name': 'status'})])
     r = s['by_id']['1']['result']
     sent = rig.requests()
+    record('M6', s['by_id']['2'].get('result', {}).get('isError') is None and sent == [{'action': 'status', 'params': {}}] * 2, 'pitfall 2: an absent arguments key means {} and runs')
+    sent = sent[:1]
     record('M1', r.get('resultType') == 'complete' and sent == [{'action': 'status', 'params': {}}], 'fresh modern tools/call works before any discovery or initialize')
     record('M9', r.get('structuredContent') == json.loads(r['content'][0]['text']) and r['content'][0]['type'] == 'text', 'object result carries structuredContent equal to its JSON text')
     record('M3', info(s['by_id']['1']) == {'name': 'creatoros', 'version': rig.version}, 'tools/call _meta serverInfo is creatoros %s (Info.plist)' % rig.version)
@@ -220,6 +222,8 @@ def modern(rig):
         req(10, 'resources/list'),
         req(11, 'tools/list', meta=modern_meta(clientCapabilities=None)),
         {'jsonrpc': '2.0', 'id': 12, 'method': 'tools/list', 'params': {'_meta': {META + 'clientCapabilities': {}}}},
+        {'jsonrpc': '2.0', 'id': 13, 'method': 'tools/call', 'params': {'name': 'status', 'arguments': {}, '_meta': {META + 'clientCapabilities': {}}}},
+        {'jsonrpc': '2.0', 'id': 14, 'method': 'initialize', 'params': {'protocolVersion': '2025-06-18', 'capabilities': {}, '_meta': {META + 'clientCapabilities': {}}}},
     ])
     d = s['by_id']
     disc = d['1']['result']
@@ -231,7 +235,8 @@ def modern(rig):
     record('M2', e.get('code') == -32022 and e.get('data') == {'requested': '2099-01-01', 'supported': [MODERN]}, 'unsupported version gives -32022 with data.requested and data.supported')
     record('M5', d['8'].get('error', {}).get('code') == -32601 and d['9'].get('result') == {}, 'modern ping is not a method; legacy ping still answers {}')
     record('M3', d['10'].get('error', {}).get('code') == -32601 and 'resources' not in disc['capabilities'], 'unadvertised resources/list is -32601')
-    record('M1', 'error' not in d['12'] and 'tools' in d['12'].get('result', {}), 'a request with only clientCapabilities in _meta stays on the legacy path')
+    record('M2', all(d[k].get('error', {}).get('code') == -32602 for k in ('12', '13', '14')), 'pitfall 1: clientCapabilities without protocolVersion is modern and refused with -32602 (tools/list, tools/call, initialize)')
+    record('M2', rig.requests() == [], 'pitfall 1: the refused half-modern tools/call never reached the app')
     record('M8', len(disc['instructions']) <= 2000, 'server instructions are %d characters (target 2000)' % len(disc['instructions']))
     tools = d['7']['result']['tools']
     legacy = json.loads(rig.run(['mcp-manifest'])['stdout'])
@@ -243,6 +248,11 @@ def modern(rig):
     record('M7', not any(by[n]['annotations']['readOnlyHint'] for n in mutating), 'no tool that takes the writer lock claims readOnlyHint')
     record('M7', all(by[n]['annotations']['openWorldHint'] for n in by if n.startswith('socials_') and n != 'socials_clear_local') and not any(by[n]['annotations']['openWorldHint'] for n in by if not n.startswith('socials_')), 'only Socials tools (server calls) claim openWorldHint')
     record('M7', all(by[n]['annotations']['destructiveHint'] for n in by if re.search(r'_(remove|delete_all|disconnect|revoke|bin|strip)$', n)), 'remove/delete/revoke/bin/strip tools are marked destructive')
+    additive = {'project_create', 'project_register', 'idea_add', 'idea_create_workspace', 'field_add', 'template_import', 'set_create', 'compat_check',
+                'project_open', 'project_reveal', 'project_open_file', 'project_open_premiere', 'socials_refresh', 'socials_connect'}
+    record('M7', all(by[n]['annotations']['destructiveHint'] for n in mutating - additive), 'pitfall 3: every writer that is not purely additive is destructive')
+    wrong = sorted(n for n, t in by.items() if not t['annotations']['readOnlyHint'] and not t['annotations']['destructiveHint'] and n not in additive)
+    record('M7', not wrong, 'pitfall 3: only creating, opening, refreshing a cache or getting a consent link is non-destructive (others: %s)' % wrong)
     record('M8', all(re.fullmatch(r'[a-z][a-z0-9_]{0,63}', n) for n in by) and all(len(t['description']) <= 1000 for t in tools), 'names are lowercase snake_case <= 64 and descriptions <= 1000 characters')
     record('M9', all(t['inputSchema'].get('additionalProperties') is False and set(t['inputSchema'].get('required', [])) <= set(t['inputSchema']['properties']) for t in tools), 'every inputSchema is closed and its required keys are declared')
     not_run('M9', 'outputSchema: not declared; CLI result objects vary by command and are not described faithfully yet')
@@ -258,9 +268,13 @@ def modern(rig):
         req(6, 'tools/call', {'name': 'location_scan', 'arguments': {}}),
         req(7, 'tools/call', {'name': 'socials_summary', 'arguments': {}}),
         req(8, 'tools/call', {'name': 'status', 'arguments': 'x'}),
+        req(9, 'tools/call', {'name': 'status', 'arguments': None}),
+        req(10, 'tools/call', {'name': 'project_status', 'arguments': None}),
+        req(11, 'tools/call', {'name': 'status', 'arguments': 0}),
     ])
     d = s['by_id']
     record('M6', d['1'].get('error', {}).get('code') == -32602 and d['2'].get('error', {}).get('code') == -32602 and d['8'].get('error', {}).get('code') == -32602, 'unknown tool and non-object arguments give -32602')
+    record('M6', all(d[k].get('error', {}).get('code') == -32602 for k in ('9', '10', '11')), 'pitfall 2: arguments null or a scalar give -32602 on the modern path')
     bad = [d[k].get('result', {}) for k in ('3', '4', '5')]
     record('M6', all(b.get('isError') is True and b.get('resultType') == 'complete' for b in bad) and 'project' in bad[0]['content'][0]['text'] and 'limit' in bad[1]['content'][0]['text'] and 'colour' in bad[2]['content'][0]['text'] and all('inputSchema' in b['content'][0]['text'] for b in bad), 'invalid fields give isError naming the field and the recovery')
     record('M6', d['6'].get('result', {}).get('isError') is True, 'a schema-valid call the CLI refuses (scan needs path or location) is isError before reaching the app')
