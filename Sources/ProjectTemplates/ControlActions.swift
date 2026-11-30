@@ -467,8 +467,11 @@ extension AppModel {
         try beforeOpen()
         if let ext, url.pathExtension.lowercased() != ext { throw AppFailure("This is not a \(ext == "prproj" ? "Premiere project" : ext + " file").") }
         guard !AgentScreen.active else { throw ControlFailure(code: "not_allowed", message: "Opening other applications is disabled during invisible checks.") }
-        guard await NSWorkspace.shared.urlForApplication(toOpen: url) != nil else { throw AppFailure("No app is registered for this file type. Install or choose the appropriate editor in macOS first.") }
+        guard let appURL = await NSWorkspace.shared.urlForApplication(toOpen: url) else { throw AppFailure("No app is registered for this file type. Install or choose the appropriate editor in macOS first.") }
         let configuration = NSWorkspace.OpenConfiguration(); configuration.activates = activates
+        // An agent open (no --show) of an app that is not running starts it hidden, so no window lands on Junior's displays.
+        // A running app is his session and is left as it is.
+        if !activates, let id = Bundle(url: appURL)?.bundleIdentifier, NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty { configuration.hides = true }
         try await NSWorkspace.shared.open(url, configuration: configuration)
         return url
     }

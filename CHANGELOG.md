@@ -4,6 +4,10 @@ Interface entries start with CLI: or MCP:. Earlier releases are described in doc
 
 ## [Unreleased]
 
+### Changed
+
+- CLI and MCP: `project open-premiere` and `project open-file` without `--show` now start a closed app hidden as well as in the background, so Premiere or After Effects no longer puts a window on Junior's displays when an agent opens a project. An app that is already running is left as it is. No commands, flags or JSON fields change. Premiere may still unhide itself while starting; agents that launch it directly use `~/JuniorOS/.agents/skills/agent-screen/scripts/agent-launch.swift`, which keeps re-hiding it.
+
 ## [1.10.1] - 2026-11-27
 
 Maturity: α. Final-review fixes. No tool names, commands, flags, JSON fields or exit codes change.
