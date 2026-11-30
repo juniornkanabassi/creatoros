@@ -1,6 +1,6 @@
 {
  "app": "creatoros",
- "version": "1.10.1",
+ "version": "1.10.2",
  "note": "Fixture for the shared Tools/agent_conformance.py. The CLI talks to <data>/control.sock with one {id, action, params} line and needs {id, ok, result|error} back; data root is {home}/tmp, so the fake listens at {home}/tmp/control.sock. Synthetic only. CreatorOS's shipped CLI JSON is the frozen result object or {error:{code,message}} (not the new {ok} envelope), so probes use contains instead of json/expect.",
  "pass_env": [
   "PATH"
@@ -118,7 +118,7 @@
     "offline": true,
     "exit": 0,
     "contains": [
-     "{\"version\":\"1.10.1\"}"
+     "{\"version\":\"1.10.2\"}"
     ]
    },
    {
